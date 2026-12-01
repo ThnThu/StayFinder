@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StayFinder | Tìm và đặt chỗ ở du lịch: khách sạn, homestay, villa</title>
+<meta name="description" content="StayFinder giúp bạn tìm kiếm, so sánh và đặt khách sạn, homestay, villa, resort tại Đà Lạt, Hội An, Phú Quốc với giá minh bạch và đánh giá thật.">
+<meta name="theme-color" content="#0f6f68">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StayFinder">
+<meta property="og:title" content="StayFinder | Tìm và đặt chỗ ở du lịch">
+<meta property="og:description" content="Khám phá phòng nghỉ, homestay, villa và nhiều lựa chọn lưu trú phù hợp với hành trình của bạn.">
+<meta property="og:locale" content="vi_VN">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<!-- Preload ảnh hero (LCP): trình duyệt biết sớm, không phải đợi CSS + JS + API. URL phải khớp với --hero-img trong style.css -->
+<link rel="preload" as="image" fetchpriority="high" media="(min-width:601px)" href="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=1200&amp;q=70">
+<link rel="preload" as="image" fetchpriority="high" media="(max-width:600px)" href="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=800&amp;q=70">
+<!-- Font nạp không chặn hiển thị (media=print rồi đổi sang all khi tải xong) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" media="print" id="font-css">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap"></noscript>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Bỏ qua điều hướng, đến nội dung chính</a>
+<header class="topbar" id="nav"><a class="logo" href="#trang-chu"><span class="logo-icon">S</span>stay<span>finder</span></a>
+    <nav aria-label="Chính"><a href="#trang-chu" class="on">Khám phá</a><a href="#tim-phong" class="">Chỗ ở</a></nav>
+    <div class="top-actions"><a class="btn ghost sm" href="#dang-ky" style="border-color:transparent">Kênh nhà cung cấp</a><a class="btn ghost sm" href="#dang-nhap">Đăng nhập</a><a class="btn sm" href="#dang-ky">Đăng ký</a></div></header>
+<main id="app" tabindex="-1" data-shell="home"><section class="hero">
+    <div class="hero-copy"><div class="kicker">STAYFINDER · TRAVEL YOUR WAY</div><h1>Tìm chỗ ở lý tưởng<br><em>cho chuyến đi tiếp theo.</em></h1><p>Khám phá phòng nghỉ, homestay, villa và nhiều lựa chọn lưu trú phù hợp với hành trình của bạn.</p></div>
+    <form class="search-box" data-form="homeSearch">
+      <label><small>ĐIỂM ĐẾN</small><input name="q" id="hs-q" value="" list="hs-cities" placeholder="Bạn muốn đến đâu?"><datalist id="hs-cities"></datalist></label>
+      <label><small>NHẬN PHÒNG</small><input type="date" name="nhan" id="hs-nhan" value=""></label>
+      <label><small>TRẢ PHÒNG</small><input type="date" name="tra" id="hs-tra" value=""></label>
+      <label><small>SỐ KHÁCH</small><select name="khach" id="hs-khach"><option value="" selected>Bất kỳ</option><option value="1">1 khách</option><option value="2">2 khách</option><option value="3">3 khách</option><option value="4">4 khách</option><option value="6">5–6 khách</option><option value="8">7–8 khách</option></select></label>
+      <button class="btn search-btn" type="submit">Tìm chỗ ở <b>→</b></button>
+    </form>
+    <div class="hero-foot">✦ Lựa chọn lưu trú từ các nhà cung cấp địa phương</div>
+  </section>
+  <section class="content-section" id="rooms" data-loading role="status"><p class="muted">Đang tải dữ liệu…</p></section>
+  <section class="feature-band"><div><div class="kicker">DÀNH CHO NHÀ CUNG CẤP</div><h2>Chia sẻ không gian.<br>Đón thêm hành trình.</h2><p>Quản lý phòng, theo dõi yêu cầu đặt phòng và cập nhật trạng thái lưu trú tại một nơi.</p><a class="btn white" href="#dang-ky">Đăng ký trở thành nhà cung cấp →</a></div>
+    <div class="feature-visual"><div class="feature-circle">⌂</div><span>YOUR PLACE<br>YOUR STORY</span></div></section></main>
+<script src="js/boot.js"></script>
+<noscript><p class="page">Trang web cần bật JavaScript để hoạt động.</p></noscript>
+<footer><a class="logo" href="#trang-chu"><span class="logo-icon" aria-hidden="true">S</span>stay<span>finder</span></a><p>© 2026 StayFinder · Dữ liệu được lưu trên máy chủ</p><button class="linkbtn" data-act="resetDemo">Làm mới dữ liệu</button></footer>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="js/data.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/pages-public.js" defer></script>
+<script src="js/pages-account.js" defer></script>
+<script src="js/pages-manage.js" defer></script>
+<script src="js/pages-payment.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

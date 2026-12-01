@@ -1,0 +1,2356 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV02 v3 - Hệ Sinh Thái Cung Cấp & Lựa Chọn Chỗ Ở Du Lịch Thông Minh | StayVista Travel Enterprise</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* ==========================================================================
+       CHẾ ĐỘ WIREFRAME & API SCHEMA OVERLAY CHO TV02 (BÁO CÁO THIẾT KẾ HỆ THỐNG)
+       ========================================================================== */
+    body.wireframe-mode {
+      background-color: #f8fafc !important;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+      font-family: 'Courier New', Courier, monospace !important;
+      color: #0f172a !important;
+    }
+    body.wireframe-mode header,
+    body.wireframe-mode nav,
+    body.wireframe-mode aside,
+    body.wireframe-mode section.wf-hero,
+    body.wireframe-mode .wf-card,
+    body.wireframe-mode .wf-panel,
+    body.wireframe-mode table,
+    body.wireframe-mode .modal-box {
+      background: #ffffff !important;
+      background-image: none !important;
+      border: 2px dashed #475569 !important;
+      box-shadow: none !important;
+      border-radius: 6px !important;
+      color: #0f172a !important;
+    }
+    body.wireframe-mode .wf-hero * {
+      color: #0f172a !important;
+    }
+    body.wireframe-mode .wf-img-placeholder {
+      background: #e2e8f0 !important;
+      background-image: repeating-linear-gradient(
+        45deg,
+        #f1f5f9,
+        #f1f5f9 10px,
+        #e2e8f0 10px,
+        #e2e8f0 20px
+      ) !important;
+      border-bottom: 2px dashed #64748b !important;
+      color: #334155 !important;
+    }
+    body.wireframe-mode .wf-tag {
+      display: inline-block !important;
+    }
+    body.api-overlay-mode .api-tag {
+      display: inline-block !important;
+    }
+    body.wireframe-mode button,
+    body.wireframe-mode .badge-pill {
+      border: 1.5px solid #334155 !important;
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      box-shadow: none !important;
+    }
+    body.wireframe-mode button.btn-cta {
+      background: #1e293b !important;
+      color: #ffffff !important;
+    }
+    .wf-tag {
+      display: none;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border: 1px solid #64748b;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .api-tag {
+      display: none;
+      font-size: 10px;
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 6px;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    /* Map grid styling */
+    .vietnam-map-canvas {
+      background-color: #e0f2fe;
+      background-image:
+        radial-gradient(circle at 30% 25%, #bbf7d0 0%, transparent 32%),
+        radial-gradient(circle at 65% 50%, #dcfce7 0%, transparent 35%),
+        radial-gradient(circle at 45% 80%, #bbf7d0 0%, transparent 30%),
+        linear-gradient(to right, rgba(14, 116, 144, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 116, 144, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[70] hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-xs font-semibold flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-teal-400 text-base"></i>
+    <span id="toastMessage">Thao tác thành công!</span>
+  </div>
+
+  <!-- ========================================================================
+       1. TOP UTILITY BAR (TIỀN TỆ, HẠNG THÀNH VIÊN & CÔNG CỤ TV02)
+       ======================================================================== -->
+  <div class="bg-slate-900 text-slate-200 text-[11px] border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span><i class="fa-solid fa-shield-halved text-teal-400 mr-1"></i>Đảm bảo giá tốt nhất • Hỗ trợ 24/7</span>
+        <span class="hidden md:inline text-slate-400">|</span>
+        <span class="hidden md:inline text-amber-300 font-semibold"><i class="fa-solid fa-crown mr-1"></i>StayVista Gold Member: <strong id="userPointsHeader">2,500</strong> điểm thưởng (= 250.000đ)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Chuyển đổi tiền tệ -->
+        <button id="toggleCurrencyBtn" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-teal-300 transition">
+          Tiền tệ: <span id="currencyLabel">VNĐ (₫)</span>
+        </button>
+        <!-- Bật/Tắt API Schema Overlay -->
+        <button id="toggleApiOverlayBtn" class="px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 font-bold text-amber-300 transition">
+          <i class="fa-solid fa-code mr-1"></i><span id="apiOverlayText">API/DB Tags: TẮT</span>
+        </button>
+        <!-- Bật/Tắt Chế độ Wireframe -->
+        <button id="toggleWireframeBtn" class="px-2.5 py-0.5 rounded bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 font-bold text-teal-300 transition">
+          <i class="fa-solid fa-ruler-combined mr-1"></i><span id="wfToggleText">Wireframe: TẮT</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. MAIN NAVIGATION BAR (6 PHÂN HỆ CHỨC NĂNG)
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" data-view="explore">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 flex items-center justify-center text-white shadow-sm">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </div>
+        <div>
+          <span class="wf-tag">[COMPONENT: NAV_BRAND]</span>
+          <h1 class="font-extrabold text-slate-900 text-lg tracking-tight leading-none">STAYVISTA <span class="text-teal-600">TRAVEL</span></h1>
+          <p class="text-[11px] text-slate-500 mt-0.5">Hệ Sinh Thái Cung Cấp & Lựa Chọn Chỗ Ở Du Lịch</p>
+        </div>
+      </div>
+
+      <!-- Menu Điều Hướng 6 Phân Hệ -->
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+        <button data-view="explore" class="view-btn px-3 py-2 rounded-lg bg-teal-600 text-white transition flex items-center gap-1.5">
+          <i class="fa-solid fa-magnifying-glass-location"></i> Khám phá chỗ ở
+        </button>
+        <button data-view="concierge" class="view-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> Trợ lý Gợi ý & Lịch trình
+        </button>
+        <button data-view="wishlist" class="view-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-heart text-rose-500"></i> Yêu thích (<span id="wishlistCountBadge">2</span>)
+        </button>
+        <button data-view="compare" class="view-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-scale-balanced text-amber-600"></i> So sánh (<span id="compareCountBadge">2</span>)
+        </button>
+        <button data-view="my-trips" class="view-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-ticket text-sky-600"></i> Chuyến đi (<span id="myTripsCountBadge">2</span>)
+        </button>
+        <button data-view="provider" class="view-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-hotel text-indigo-600"></i> Kênh Nhà cung cấp
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       VIEW 1: KHÁM PHÁ & LỰA CHỌN CHỖ Ở DU LỊCH (GRID + LIST + INTERACTIVE MAP)
+       ======================================================================== -->
+  <main id="view-explore" class="app-view">
+    <!-- Hero Banner + Thanh Tìm Kiếm Đa Tiêu Chí -->
+    <section class="wf-hero bg-gradient-to-r from-slate-900 via-teal-900 to-sky-900 text-white py-8 px-4 sm:px-6">
+      <div class="max-w-7xl mx-auto space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <span class="wf-tag">[SECTION: HERO_SEARCH_ENGINE]</span>
+          <span class="api-tag">GET /api/accommodations?dia_diem=&loai_hinh=&gia_max=&tien_ich=</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="badge-pill inline-block px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-semibold mb-2">
+              12 Điểm đến • 7 Loại hình lưu trú • Bản đồ giá trực quan • Đổi điểm thưởng
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">Khám phá & So sánh Hàng trăm Chỗ ở Du lịch Toàn quốc</h2>
+            <p class="text-xs sm:text-sm text-slate-200 mt-1">Lọc theo phong cách nghỉ dưỡng, xem vị trí trên bản đồ tương tác, tích điểm Gold Member và nhận E-Voucher ngay.</p>
+          </div>
+
+          <!-- Dải mã khuyến mãi nhanh -->
+          <div class="wf-panel bg-white/10 backdrop-blur border border-white/20 rounded-xl p-3 text-xs space-y-1.5 shrink-0">
+            <p class="font-bold text-amber-300"><i class="fa-solid fa-tags mr-1"></i>Kho Voucher Ưu Đãi (Bấm để sao chép):</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-code="STAYVISTA15" class="copy-promo-btn px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 font-mono font-bold text-[11px]">STAYVISTA15 (-15%)</button>
+              <button type="button" data-code="SUMMER200" class="copy-promo-btn px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 font-mono font-bold text-[11px]">SUMMER200 (-200k)</button>
+              <button type="button" data-code="VIP300" class="copy-promo-btn px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 font-mono font-bold text-[11px]">VIP300 (-300k)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Form Box -->
+        <div class="wf-panel bg-white text-slate-800 p-4 rounded-2xl shadow-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1"><i class="fa-solid fa-magnifying-glass text-teal-600 mr-1"></i>Từ khóa / Địa danh</label>
+            <input type="text" id="searchKeyword" placeholder="Tên resort, biển, gần chợ..." class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1"><i class="fa-solid fa-location-dot text-teal-600 mr-1"></i>Điểm đến (12 tỉnh/TP)</label>
+            <select id="searchDestination" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white">
+              <option value="all">Tất cả 12 điểm đến</option>
+              <option value="Đà Lạt">Đà Lạt, Lâm Đồng</option>
+              <option value="Phú Quốc">Phú Quốc, Kiên Giang</option>
+              <option value="Đà Nẵng">Đà Nẵng</option>
+              <option value="Hội An">Hội An, Quảng Nam</option>
+              <option value="Sa Pa">Sa Pa, Lào Cai</option>
+              <option value="Nha Trang">Nha Trang, Khánh Hòa</option>
+              <option value="Ninh Bình">Ninh Bình (Tràng An)</option>
+              <option value="Vũng Tàu">Vũng Tàu</option>
+              <option value="Quy Nhơn">Quy Nhơn, Bình Định</option>
+              <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+              <option value="Huế">Cố đô Huế</option>
+              <option value="Mộc Châu">Mộc Châu, Sơn La</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1"><i class="fa-regular fa-calendar text-teal-600 mr-1"></i>Nhận phòng</label>
+            <input type="date" id="searchCheckIn" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1"><i class="fa-regular fa-calendar-check text-teal-600 mr-1"></i>Trả phòng</label>
+            <input type="date" id="searchCheckOut" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1"><i class="fa-solid fa-users text-teal-600 mr-1"></i>Số lượng khách</label>
+            <select id="searchGuests" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50">
+              <option value="1">1 khách • 1 phòng</option>
+              <option value="2" selected>2 khách • 1 phòng</option>
+              <option value="4">4 khách (Gia đình)</option>
+              <option value="6">6+ khách (Nhóm / Villa)</option>
+            </select>
+          </div>
+
+          <div>
+            <button id="btnSearchAccommodations" class="btn-cta w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm chỗ ở
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Travel Vibe Pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <span class="text-slate-300 font-semibold mr-1">Phong cách du lịch:</span>
+          <button data-vibe="all" class="vibe-btn px-3 py-1.5 rounded-full bg-white text-slate-900 font-bold transition">Tất cả (12)</button>
+          <button data-vibe="Nghỉ dưỡng biển" class="vibe-btn px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"><i class="fa-solid fa-umbrella-beach mr-1"></i>Nghỉ dưỡng biển</button>
+          <button data-vibe="Săn mây & Núi rừng" class="vibe-btn px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"><i class="fa-solid fa-mountain mr-1"></i>Săn mây & Núi rừng</button>
+          <button data-vibe="Gia đình & Nhóm" class="vibe-btn px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"><i class="fa-solid fa-people-roof mr-1"></i>Gia đình & Nhóm</button>
+          <button data-vibe="Cặp đôi lãng mạn" class="vibe-btn px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"><i class="fa-solid fa-heart mr-1"></i>Cặp đôi lãng mạn</button>
+          <button data-vibe="Văn hóa & Di sản" class="vibe-btn px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"><i class="fa-solid fa-landmark mr-1"></i>Văn hóa & Di sản</button>
+          <button data-vibe="Trung tâm & Công tác" class="vibe-btn px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition"><i class="fa-solid fa-briefcase mr-1"></i>Trung tâm & Công tác</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content: Sidebar Filters + Results Area -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <!-- SIDEBAR BỘ LỌC NÂNG CAO -->
+      <aside class="wf-panel bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit space-y-5">
+        <span class="wf-tag">[SIDEBAR: MULTI_FACET_FILTERS]</span>
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h3 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-sliders text-teal-600 mr-1.5"></i>Bộ lọc nâng cao</h3>
+          <button id="resetFiltersBtn" class="text-xs text-teal-600 font-semibold hover:underline">Đặt lại</button>
+        </div>
+
+        <!-- 1. Loại hình chỗ ở (7 loại) -->
+        <div>
+          <p class="text-xs font-bold text-slate-700 mb-2">Loại hình lưu trú (7 loại)</p>
+          <div class="grid grid-cols-1 gap-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Khách sạn" checked /> Khách sạn (Hotel)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Resort" checked /> Khu nghỉ dưỡng (Resort)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Villa" checked /> Biệt thự nguyên căn (Villa)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Homestay" checked /> Homestay bản địa</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Căn hộ" checked /> Căn hộ dịch vụ (Suite)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Bungalow" checked /> Bungalow sinh thái</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-type rounded text-teal-600" value="Glamping" checked /> Glamping / Farmstay</label>
+          </div>
+        </div>
+
+        <!-- 2. Ngân sách tối đa / đêm -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold text-slate-700">Ngân sách tối đa / đêm</span>
+            <span id="maxPriceLabel" class="font-bold text-teal-700">6.000.000 đ</span>
+          </div>
+          <input type="range" id="filterMaxPrice" min="350000" max="6000000" step="150000" value="6000000" class="w-full accent-teal-600" />
+        </div>
+
+        <!-- 3. Nhãn chứng nhận & Hạng sao -->
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">Hạng sao tối thiểu</p>
+            <select id="filterMinStars" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+              <option value="0">Tất cả hạng sao</option>
+              <option value="3">Từ 3 sao trở lên (★★★)</option>
+              <option value="4">Từ 4 sao trở lên (★★★★)</option>
+              <option value="5">Chuẩn 5 sao (★★★★★)</option>
+            </select>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">Điểm đánh giá du khách</p>
+            <select id="filterMinRating" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+              <option value="0">Tất cả điểm số</option>
+              <option value="8.8">Rất tốt: 8.8+ điểm</option>
+              <option value="9.1">Tuyệt vời: 9.1+ điểm</option>
+              <option value="9.4">Xuất sắc: 9.4+ điểm</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Tiện ích & Chính sách (10 tiêu chí) -->
+        <div>
+          <p class="text-xs font-bold text-slate-700 mb-2">Tiện ích & Chính sách (10 tiêu chí)</p>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Hồ bơi" /> Hồ bơi vô cực / riêng</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Ăn sáng" /> Bao gồm bữa sáng</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Giáp biển" /> Giáp biển / View biển</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Hủy miễn phí" /> Miễn phí hủy phòng</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Thanh toán tại nơi ở" /> Thanh toán tại nơi ở</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Đưa đón sân bay" /> Đưa đón sân bay</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Bếp riêng" /> Có bếp nấu riêng</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Cho phép thú cưng" /> Cho phép mang thú cưng</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Du lịch Xanh" /> Chứng nhận Du lịch Xanh</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-amenity rounded text-teal-600" value="Flash Sale" /> Đang có ưu đãi Flash Sale</label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CỘT PHẢI: KẾT QUẢ (CHUYỂN ĐỔI LƯỚI / DANH SÁCH / BẢN ĐỒ TƯƠNG TÁC) -->
+      <div class="lg:col-span-3 space-y-5">
+        <!-- Thanh Điều khiển Hiển thị & Sắp xếp -->
+        <div class="wf-panel bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="wf-tag">[BAR: VIEW_MODE_AND_SORT]</span>
+            <p class="text-sm font-bold text-slate-900">Tìm thấy <span id="resultCount" class="text-teal-600">0</span> chỗ ở du lịch phù hợp</p>
+            <p class="text-xs text-slate-500">Chuyển đổi chế độ xem Lưới, Danh sách hoặc Bản đồ giá tương tác bên phải</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <!-- Nút chuyển chế độ xem: Grid / List / Map -->
+            <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
+              <button data-layout="grid" class="layout-btn px-2.5 py-1.5 rounded-md bg-white text-teal-700 font-bold shadow-xs"><i class="fa-solid fa-grip mr-1"></i>Lưới</button>
+              <button data-layout="list" class="layout-btn px-2.5 py-1.5 rounded-md text-slate-600 font-semibold"><i class="fa-solid fa-list mr-1"></i>Danh sách</button>
+              <button data-layout="map" class="layout-btn px-2.5 py-1.5 rounded-md text-slate-600 font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i>Bản đồ Giá</button>
+            </div>
+
+            <select id="sortSelect" class="px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold">
+              <option value="popular">Đề xuất nổi bật</option>
+              <option value="rating-desc">Điểm đánh giá cao nhất</option>
+              <option value="price-asc">Giá: Thấp đến Cao</option>
+              <option value="price-desc">Giá: Cao đến Thấp</option>
+              <option value="discount-desc">Giảm giá nhiều nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CHẾ ĐỘ BẢN ĐỒ GIÁ TƯƠNG TÁC (Ẩn mặc định, hiện khi bấm Bản đồ Giá) -->
+        <div id="interactiveMapPanel" class="hidden wf-panel bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900"><i class="fa-solid fa-map-pin text-rose-500 mr-1.5"></i>Bản đồ Trực quan Phân bố Chỗ ở & Giá theo Điểm đến</h4>
+              <p class="text-xs text-slate-500">Nhấp vào từng ghim giá trên bản đồ để xem nhanh thông tin hoặc mở đặt phòng</p>
+            </div>
+            <span class="badge-pill px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">Bản đồ Việt Nam Trực tuyến</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Khung Bản đồ Ghim giá -->
+            <div class="md:col-span-8 vietnam-map-canvas h-96 rounded-xl border border-sky-200 relative overflow-hidden p-4">
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-white/90 text-[10px] font-bold text-slate-700 shadow-xs">
+                <i class="fa-solid fa-compass text-teal-600 mr-1"></i>Bản đồ Ghim Giá Lưu Trú Toàn Quốc
+              </span>
+              <div id="mapPinsContainer" class="w-full h-full relative"></div>
+            </div>
+
+            <!-- Thẻ xem nhanh chỗ ở đang chọn trên bản đồ -->
+            <div id="mapSelectedCard" class="md:col-span-4 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+              <p class="text-xs text-slate-500 my-auto text-center">Bấm vào một ghim giá bất kỳ trên bản đồ bên trái để xem chi tiết chỗ ở.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lưới / Danh sách thẻ chỗ ở -->
+        <div id="accommodationList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+        <!-- Thanh Lịch sử vừa xem gần đây -->
+        <div id="recentlyViewedSection" class="wf-panel bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="wf-tag">[SECTION: RECENTLY_VIEWED_HISTORY]</span>
+          <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide mb-3"><i class="fa-solid fa-clock-rotate-left text-teal-600 mr-1.5"></i>Chỗ ở bạn vừa xem gần đây</h4>
+          <div id="recentlyViewedList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 2: TRỢ LÝ GỢI Ý CHỖ Ở THÔNG MINH & TẠO LỊCH TRÌNH DU LỊCH (CONCIERGE)
+       ======================================================================== -->
+  <main id="view-concierge" class="app-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-1.5">
+        <span class="wf-tag">[VIEW: AI_STAY_CONCIERGE_AND_PLANNER]</span>
+        <span class="api-tag">POST /api/recommendations/match-score</span>
+      </div>
+      <div class="mb-5">
+        <span class="badge-pill inline-block px-3 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold mb-1">
+          TƯ VẤN CHỌN CHỖ Ở & LỊCH TRÌNH CÁ NHÂN HÓA
+        </span>
+        <h2 class="text-xl font-extrabold text-slate-900">Trợ lý Gợi ý Chỗ ở Phù hợp Nhất & Lịch trình Khám phá</h2>
+        <p class="text-xs text-slate-500">Chọn nhu cầu chuyến đi của bạn, hệ thống sẽ chấm điểm độ phù hợp (%) của từng chỗ ở và tự động lập lịch trình tham quan gợi ý.</p>
+      </div>
+
+      <!-- Form đầu vào của Trợ lý -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs items-end">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">1. Nhóm du lịch của bạn</label>
+          <select id="conciergeGroup" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold">
+            <option value="Cặp đôi lãng mạn">Cặp đôi nghỉ dưỡng</option>
+            <option value="Gia đình & Nhóm">Gia đình / Nhóm bạn (4-8 người)</option>
+            <option value="Nghỉ dưỡng biển">Tín đồ biển & resort</option>
+            <option value="Săn mây & Núi rừng">Khám phá núi rừng & săn mây</option>
+            <option value="Văn hóa & Di sản">Khám phá văn hóa & di sản</option>
+            <option value="Trung tâm & Công tác">Công tác / Lưu trú trung tâm</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">2. Thời lượng chuyến đi</label>
+          <select id="conciergeNights" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold">
+            <option value="2">2 ngày 1 đêm (1 đêm)</option>
+            <option value="3" selected>3 ngày 2 đêm (2 đêm)</option>
+            <option value="4">4 ngày 3 đêm (3 đêm)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">3. Ngân sách phòng / đêm</label>
+          <select id="conciergeBudget" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold">
+            <option value="1000000">Tiết kiệm (Dưới 1.000.000đ)</option>
+            <option value="2000000" selected>Cân đối (1.0tr - 2.0tr)</option>
+            <option value="5000000">Cao cấp / Villa (Trên 2.0tr)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">4. Tiêu chí ưu tiên nhất</label>
+          <select id="conciergePriority" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold">
+            <option value="Ăn sáng">Bao gồm bữa sáng ngon</option>
+            <option value="Hồ bơi">Có hồ bơi đẹp check-in</option>
+            <option value="Giáp biển">Gần biển / View biển</option>
+            <option value="Hủy miễn phí">Linh hoạt miễn phí hủy</option>
+          </select>
+        </div>
+
+        <div>
+          <button id="runConciergeBtn" class="btn-cta w-full py-2 px-4 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-sm transition">
+            <i class="fa-solid fa-sparkles mr-1"></i> Phân tích & Đề xuất
+          </button>
+        </div>
+      </div>
+
+      <!-- Kết quả đề xuất Top 3 + Lịch trình gợi ý -->
+      <div id="conciergeResults" class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 3: DANH SÁCH YÊU THÍCH (WISHLIST / SAVED STAYS)
+       ======================================================================== -->
+  <main id="view-wishlist" class="app-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="wf-tag">[VIEW: TRAVELER_WISHLIST]</span>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-heart text-rose-500 mr-2"></i>Danh sách Chỗ ở Yêu thích đã Lưu</h2>
+          <p class="text-xs text-slate-500">Lưu giữ các cơ sở lưu trú ưng ý để dễ dàng đặt phòng hoặc đưa vào bảng so sánh</p>
+        </div>
+        <button data-view="explore" class="view-jump px-3.5 py-2 rounded-lg bg-teal-600 text-white text-xs font-bold">+ Khám phá thêm chỗ ở</button>
+      </div>
+      <div id="wishlistGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 4: SO SÁNH CHỖ Ở DU LỊCH (COMPARISON MATRIX)
+       ======================================================================== -->
+  <main id="view-compare" class="app-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="wf-tag">[VIEW: COMPARISON_MATRIX]</span>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Bảng Đối chiếu & So sánh Chỗ ở Du lịch</h2>
+          <p class="text-xs text-slate-500">So sánh trực quan tối đa 3 chỗ ở về giá bán, diện tích phòng, khoảng cách trung tâm, ưu đãi và tiện ích</p>
+        </div>
+        <button id="clearCompareBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100">Xóa danh sách so sánh</button>
+      </div>
+      <div id="compareContainer" class="overflow-x-auto"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 5: CHUYẾN ĐI CỦA TÔI & VÉ ĐIỆN TỬ (MY TRIPS & E-VOUCHER)
+       ======================================================================== -->
+  <main id="view-my-trips" class="app-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-1.5">
+        <span class="wf-tag">[VIEW: MY_TRIPS_AND_VOUCHERS]</span>
+        <span class="api-tag">GET /api/bookings/my-trips • PATCH /api/bookings/:id/cancel</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Chuyến đi & Phiếu Đặt chỗ của Tôi</h2>
+          <p class="text-xs text-slate-500">Quản lý lịch sử đặt phòng, xuất phiếu xác nhận điện tử (E-Voucher QR) và hủy đặt chỗ linh hoạt</p>
+        </div>
+      </div>
+      <div id="myTripsList" class="space-y-4"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       VIEW 6: CỔNG NHÀ CUNG CẤP DỊCH VỤ LƯU TRÚ (SERVICE PROVIDER PORTAL)
+       ======================================================================== -->
+  <main id="view-provider" class="app-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Header Nhà cung cấp -->
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="wf-tag">[PORTAL: PROVIDER_MANAGEMENT_HUB]</span>
+          <span class="api-tag">POST /api/accommodations • PATCH /api/bookings/:id/confirm</span>
+        </div>
+        <span class="badge-pill inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold mb-1">
+          ĐỐI TÁC CUNG CẤP DỊCH VỤ LƯU TRÚ
+        </span>
+        <h2 class="text-xl font-extrabold text-slate-900">Kênh Quản lý & Phân tích Dành cho Nhà Cung Cấp</h2>
+        <p class="text-xs text-slate-500">Đăng tải chỗ ở mới, điều chỉnh giá & khuyến mãi, phản hồi đánh giá du khách, duyệt đơn và xuất báo cáo CSV</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="exportBookingsCsvBtn" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-2">
+          <i class="fa-solid fa-file-csv text-emerald-600"></i> Xuất CSV Đơn đặt
+        </button>
+        <button id="openAddPropertyModalBtn" class="btn-cta px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Đăng chỗ ở du lịch mới
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards + Biểu đồ Doanh thu Trực quan -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 grid grid-cols-2 gap-4">
+        <div class="wf-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="wf-tag">[KPI_1]</span>
+          <p class="text-xs text-slate-500 font-semibold">Cơ sở lưu trú đang mở bán</p>
+          <p id="provTotalProps" class="text-2xl font-extrabold text-slate-900 mt-1">12</p>
+          <p class="text-[11px] text-emerald-600 mt-1"><i class="fa-solid fa-arrow-trend-up mr-1"></i>Phủ sóng 12 tỉnh/thành</p>
+        </div>
+        <div class="wf-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="wf-tag">[KPI_2]</span>
+          <p class="text-xs text-slate-500 font-semibold">Tổng đơn đặt từ du khách</p>
+          <p id="provTotalBookings" class="text-2xl font-extrabold text-teal-600 mt-1">2</p>
+          <p class="text-[11px] text-slate-400 mt-1">Cập nhật thời gian thực</p>
+        </div>
+        <div class="wf-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="wf-tag">[KPI_3]</span>
+          <p class="text-xs text-slate-500 font-semibold">Doanh thu đặt chỗ hợp lệ</p>
+          <p id="provTotalRevenue" class="text-2xl font-extrabold text-sky-600 mt-1">0 đ</p>
+          <p class="text-[11px] text-slate-400 mt-1">Không tính đơn đã hủy</p>
+        </div>
+        <div class="wf-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="wf-tag">[KPI_4]</span>
+          <p class="text-xs text-slate-500 font-semibold">Điểm hài lòng trung bình</p>
+          <p id="provAvgRating" class="text-2xl font-extrabold text-amber-500 mt-1">9.3 / 10</p>
+          <p class="text-[11px] text-slate-400 mt-1">Từ đánh giá xác thực</p>
+        </div>
+      </div>
+
+      <!-- Biểu đồ Tỷ trọng Cơ sở theo Loại hình -->
+      <div class="lg:col-span-5 wf-panel bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="wf-tag">[CHART: INVENTORY_BY_CATEGORY]</span>
+          <h4 class="font-bold text-xs text-slate-900 uppercase tracking-wide">Phân bổ Nguồn cung theo Loại hình Lưu trú</h4>
+          <p class="text-[11px] text-slate-500">Thống kê số lượng chỗ ở đang cung cấp trên hệ thống</p>
+        </div>
+        <div id="providerCategoryChart" class="space-y-2 mt-3 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Bảng 1: Quản lý Chỗ ở, Quỹ phòng & Khuyến mãi -->
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="wf-tag">[TABLE: PROVIDER_ACCOMMODATIONS]</span>
+      <h3 class="font-bold text-sm text-slate-900 mb-3">Danh sách Cơ sở Lưu trú Đang Cung cấp (Bảng: cho_o_du_lich)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+              <th class="py-3 px-3">ID</th>
+              <th class="py-3 px-3">Tên chỗ ở & Nhà cung cấp</th>
+              <th class="py-3 px-3">Điểm đến</th>
+              <th class="py-3 px-3">Loại hình</th>
+              <th class="py-3 px-3">Giá bán hiện tại</th>
+              <th class="py-3 px-3">Quỹ phòng</th>
+              <th class="py-3 px-3">Trạng thái</th>
+              <th class="py-3 px-3 text-right">Thao tác quản lý</th>
+            </tr>
+          </thead>
+          <tbody id="providerPropertiesBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bảng 2: Quản lý Đơn đặt chỗ từ Du khách -->
+    <div class="wf-panel bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="wf-tag">[TABLE: PROVIDER_BOOKINGS]</span>
+      <h3 class="font-bold text-sm text-slate-900 mb-3">Danh sách Đơn Đặt chỗ từ Du khách (Bảng: don_dat_cho)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+              <th class="py-3 px-3">Mã đơn</th>
+              <th class="py-3 px-3">Du khách</th>
+              <th class="py-3 px-3">Chỗ ở, Gói phòng & Dịch vụ thêm</th>
+              <th class="py-3 px-3">Lịch lưu trú</th>
+              <th class="py-3 px-3">Tổng thanh toán</th>
+              <th class="py-3 px-3">Trạng thái</th>
+              <th class="py-3 px-3 text-right">Xử lý đơn</th>
+            </tr>
+          </thead>
+          <tbody id="providerBookingsBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       MODAL 1: CHI TIẾT CHỖ Ở, ĐÁNH GIÁ & ĐẶT PHÒNG + ĐỔI ĐIỂM + THANH TOÁN
+       ======================================================================== -->
+  <div id="detailBookingModal" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="modal-box bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 my-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap gap-1.5">
+        <span class="wf-tag">[MODAL: STAY_DETAIL_AND_CHECKOUT]</span>
+        <span class="api-tag">POST /api/bookings • POST /api/reviews</span>
+      </div>
+      <div class="flex items-start justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modalPropTypeBadge" class="badge-pill px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold">Resort</span>
+            <span id="modalPromoTag" class="hidden badge-pill px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px] font-bold">Flash Sale -15%</span>
+          </div>
+          <h3 id="modalPropName" class="text-lg font-extrabold text-slate-900 mt-1">Tên chỗ ở du lịch</h3>
+          <p id="modalPropLocation" class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-teal-600 mr-1"></i>Địa điểm</p>
+        </div>
+        <button class="close-modal text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+        <!-- Cột trái (7 phần): Thông tin phòng, Khoảng cách địa danh, Tiện ích & Đánh giá -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="modalHeroGraphic" class="wf-img-placeholder h-40 rounded-xl flex flex-col items-center justify-center text-white p-4 text-center">
+            <i class="fa-solid fa-umbrella-beach text-3xl mb-2"></i>
+            <span class="font-bold text-sm" id="modalHeroCaption">Không gian lưu trú</span>
+            <span class="text-[11px] opacity-90 mt-1" id="modalRoomSpecs">Diện tích: 45m² • 1 Giường King</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <p class="font-bold text-slate-800"><i class="fa-solid fa-building-user text-teal-600 mr-1"></i>Nhà cung cấp: <span id="modalProviderName" class="text-teal-700"></span></p>
+            <p id="modalPropDesc" class="text-slate-600 leading-relaxed"></p>
+            <p class="text-[11px] text-sky-700 font-semibold pt-1"><i class="fa-solid fa-route mr-1"></i>Vị trí lân cận: <span id="modalNearbyLandmarks"></span></p>
+          </div>
+
+          <div>
+            <p class="font-bold text-slate-800 mb-1.5">Tiện ích & Chính sách đi kèm:</p>
+            <div id="modalAmenitiesList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Khu vực Đánh giá từ Du khách + Phản hồi của Nhà cung cấp -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-slate-900 text-sm"><i class="fa-solid fa-star text-amber-400 mr-1"></i>Đánh giá từ Du khách (<span id="modalRatingScore">9.5</span>/10)</h4>
+              <span id="modalReviewCount" class="text-slate-500">0 nhận xét</span>
+            </div>
+
+            <div id="modalReviewsList" class="space-y-2.5 max-h-44 overflow-y-auto pr-1"></div>
+
+            <!-- Form thêm đánh giá nhanh -->
+            <div class="pt-2.5 border-t border-slate-200 space-y-2">
+              <p class="font-bold text-slate-700">Chia sẻ đánh giá trải nghiệm của bạn:</p>
+              <div class="grid grid-cols-3 gap-2">
+                <input type="text" id="revAuthor" placeholder="Tên của bạn" class="px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                <select id="revScore" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+                  <option value="10">10 - Xuất sắc</option>
+                  <option value="9" selected>9 - Tuyệt vời</option>
+                  <option value="8">8 - Rất tốt</option>
+                  <option value="7">7 - Hài lòng</option>
+                </select>
+                <button type="button" id="submitReviewBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-semibold hover:bg-slate-900">Gửi đánh giá</button>
+              </div>
+              <input type="text" id="revComment" placeholder="Cảm nhận về phòng ốc, vị trí, dịch vụ..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải (5 phần): Form Đặt phòng, Add-ons, Đổi điểm Gold Member & Thanh toán -->
+        <form id="travelerBookingForm" class="lg:col-span-5 space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200 h-fit">
+          <input type="hidden" id="book_cho_o_id" name="cho_o_id" />
+          <h4 class="font-extrabold text-sm text-slate-900 border-b border-slate-200 pb-2">Cấu hình Đặt chỗ & Thanh toán</h4>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">1. Chọn hạng phòng / gói lưu trú *</label>
+            <select id="book_goi_phong" name="goi_phong" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nhận phòng *</label>
+              <input type="date" id="book_ngay_nhan" required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Trả phòng *</label>
+              <input type="date" id="book_ngay_tra" required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <!-- Tùy chọn Dịch vụ bổ sung -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">2. Dịch vụ du lịch bổ sung</label>
+            <div class="space-y-1 bg-white p-2.5 rounded-lg border border-slate-200">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span><input type="checkbox" class="addon-check mr-1.5" data-name="Đưa đón sân bay" value="250000" /> Xe đưa đón sân bay</span>
+                <span class="font-semibold text-teal-700">+250.000đ</span>
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span><input type="checkbox" class="addon-check mr-1.5" data-name="Set bữa tối đặc sản" value="350000" /> Set bữa tối đặc sản</span>
+                <span class="font-semibold text-teal-700">+350.000đ</span>
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span><input type="checkbox" class="addon-check mr-1.5" data-name="Thuê xe tham quan" value="200000" /> Thuê xe máy / xe đạp</span>
+                <span class="font-semibold text-teal-700">+200.000đ</span>
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span><input type="checkbox" class="addon-check mr-1.5" data-name="Gói Spa & Massage" value="400000" /> Gói Spa & Massage</span>
+                <span class="font-semibold text-teal-700">+400.000đ</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Mã giảm giá + Đổi điểm Gold Member -->
+          <div class="space-y-1.5">
+            <label class="block font-semibold text-slate-700">3. Ưu đãi & Điểm thưởng Gold Member</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="promoCodeInput" placeholder="Mã: STAYVISTA15" class="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white uppercase font-mono" />
+              <button type="button" id="applyPromoBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-semibold hover:bg-slate-900">Áp dụng</button>
+            </div>
+            <p id="promoFeedback" class="text-[11px] text-emerald-700 font-semibold hidden"></p>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+              <span class="font-semibold text-amber-900"><input type="checkbox" id="redeemPointsCheck" class="mr-1.5 accent-amber-600" /> Dùng 2,500 điểm Gold</span>
+              <span class="font-bold text-amber-700">-250.000đ</span>
+            </label>
+          </div>
+
+          <!-- Thông tin du khách & Hình thức thanh toán -->
+          <div class="space-y-2 pt-1 border-t border-slate-200">
+            <input type="text" id="book_ho_ten" required placeholder="Họ tên du khách *" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="tel" id="book_sdt" required placeholder="Số điện thoại *" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" />
+              <input type="email" id="book_email" required placeholder="Email nhận vé *" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <select id="book_payment_method" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold">
+              <option value="Ví điện tử MoMo / VNPay QR">Thanh toán qua Ví MoMo / VNPay QR</option>
+              <option value="Thẻ Quốc tế Visa / Mastercard">Thẻ Quốc tế Visa / Mastercard</option>
+              <option value="Thanh toán trực tiếp tại quầy lễ tân">Thanh toán tại nơi ở (Pay at Property)</option>
+            </select>
+          </div>
+
+          <!-- Bảng tính chi tiết thuế & tổng thanh toán -->
+          <div class="p-3 rounded-lg bg-teal-50 border border-teal-200 space-y-1">
+            <div class="flex justify-between text-[11px] text-slate-600">
+              <span id="bookNightsText">Tiền phòng (1 đêm):</span>
+              <span id="bookRoomSubText">0 đ</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-600">
+              <span>Dịch vụ bổ sung:</span>
+              <span id="bookAddonSubText">0 đ</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-600">
+              <span>Thuế & Phí dịch vụ (8%):</span>
+              <span id="bookTaxSubText">0 đ</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-rose-600 font-semibold">
+              <span>Giảm giá & Đổi điểm:</span>
+              <span id="bookDiscountSubText">- 0 đ</span>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-teal-200">
+              <span class="font-bold text-teal-900">Tổng thanh toán:</span>
+              <span id="bookTotalAmountText" class="text-base font-extrabold text-teal-700">0 đ</span>
+            </div>
+            <input type="hidden" id="book_tong_tien" value="0" />
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" class="close-modal px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-semibold">Hủy</button>
+            <button type="submit" class="btn-cta flex-1 py-2 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold">Xác nhận Đặt chỗ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: PHIẾU XÁC NHẬN ĐẶT PHÒNG ĐIỆN TỬ (E-VOUCHER / QR TICKET)
+       ======================================================================== -->
+  <div id="voucherModal" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-4 z-50">
+    <div class="modal-box bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-xs">
+      <span class="wf-tag">[MODAL: ELECTRONIC_BOOKING_VOUCHER]</span>
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center"><i class="fa-solid fa-ticket"></i></span>
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900">PHIẾU XÁC NHẬN ĐẶT CHỖ</h3>
+            <p class="text-[11px] text-slate-500">StayVista Travel E-Voucher</p>
+          </div>
+        </div>
+        <button class="close-modal text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="voucherContent" class="space-y-3"></div>
+
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-200">
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-lg border border-slate-300 font-semibold hover:bg-slate-100"><i class="fa-solid fa-print mr-1"></i>In phiếu</button>
+        <button type="button" class="close-modal btn-cta px-4 py-2 rounded-lg bg-teal-600 text-white font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: NHÀ CUNG CẤP ĐĂNG CHỖ Ở MỚI (POST /api/accommodations)
+       ======================================================================== -->
+  <div id="addPropertyModal" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-4 z-50">
+    <div class="modal-box bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <span class="wf-tag">[MODAL: PROVIDER_NEW_LISTING]</span>
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="font-extrabold text-base text-slate-900">Đăng Chỗ ở Du lịch Mới lên Sàn</h3>
+        <button class="close-modal text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <form id="addPropertyForm" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tên cơ sở lưu trú (ten_cho_o) *</label>
+          <input type="text" id="prop_ten" required placeholder="VD: Hue Imperial Garden Boutique Villa" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Điểm đến (dia_diem) *</label>
+            <select id="prop_dia_diem" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="Đà Lạt">Đà Lạt</option>
+              <option value="Phú Quốc">Phú Quốc</option>
+              <option value="Đà Nẵng">Đà Nẵng</option>
+              <option value="Hội An">Hội An</option>
+              <option value="Sa Pa">Sa Pa</option>
+              <option value="Nha Trang">Nha Trang</option>
+              <option value="Ninh Bình">Ninh Bình</option>
+              <option value="Vũng Tàu">Vũng Tàu</option>
+              <option value="Quy Nhơn">Quy Nhơn</option>
+              <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+              <option value="Huế">Huế</option>
+              <option value="Mộc Châu">Mộc Châu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Loại hình lưu trú *</label>
+            <select id="prop_loai_hinh" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="Khách sạn">Khách sạn</option>
+              <option value="Resort">Resort</option>
+              <option value="Villa">Villa</option>
+              <option value="Homestay">Homestay</option>
+              <option value="Căn hộ">Căn hộ</option>
+              <option value="Bungalow">Bungalow</option>
+              <option value="Glamping">Glamping</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Giá/đêm (VNĐ) *</label>
+            <input type="number" id="prop_gia" min="200000" step="50000" value="1250000" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Giảm giá (%)</label>
+            <input type="number" id="prop_discount" min="0" max="50" value="10" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Quỹ phòng trống *</label>
+            <input type="number" id="prop_so_phong" min="1" max="100" value="6" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Phong cách du lịch</label>
+            <select id="prop_vibe" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="Nghỉ dưỡng biển">Nghỉ dưỡng biển</option>
+              <option value="Săn mây & Núi rừng">Săn mây & Núi rừng</option>
+              <option value="Gia đình & Nhóm">Gia đình & Nhóm</option>
+              <option value="Cặp đôi lãng mạn">Cặp đôi lãng mạn</option>
+              <option value="Văn hóa & Di sản">Văn hóa & Di sản</option>
+              <option value="Trung tâm & Công tác">Trung tâm & Công tác</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Đơn vị cung cấp *</label>
+            <input type="text" id="prop_ncc" required value="StayVista Partner Group" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Mô tả chi tiết cơ sở lưu trú</label>
+          <textarea id="prop_mo_ta" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg">Không gian nghỉ dưỡng chuẩn du lịch, vị trí thuận tiện tham quan, đầy đủ tiện nghi cao cấp.</textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg border border-slate-300 font-semibold">Hủy</button>
+          <button type="submit" class="btn-cta px-4 py-2 rounded-lg bg-teal-600 text-white font-bold">Niêm yết ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SCRIPT TƯƠNG TÁC TOÀN DIỆN (JQUERY) — KIẾN TRÚC SẴN SÀNG CHO REST API
+       ======================================================================== -->
+  <script>
+    $(document).ready(function () {
+      // 1. DỮ LIỆU 12 CHỖ Ở DU LỊCH ĐA DẠNG TRÊN TOÀN QUỐC (KÈM TỌA ĐỘ BẢN ĐỒ & LỊCH TRÌNH)
+      let accommodations = [
+        {
+          id: 1,
+          ten_cho_o: 'Dalat Pine Hill Boutique Resort',
+          nha_cung_cap: 'Dalat Heritage Hospitality',
+          dia_diem: 'Đà Lạt',
+          dia_chi: '18 Trần Hưng Đạo, Phường 10, Đà Lạt',
+          loai_hinh: 'Resort',
+          vibe: 'Cặp đôi lãng mạn',
+          badge_dac_biet: 'Superhost',
+          hang_sao: 5,
+          diem_danh_gia: 9.5,
+          giam_gia_phan_tram: 15,
+          gia_moi_dem: 1650000,
+          dien_tich: '48m² • 1 Giường King',
+          khoang_cach: 'Cách Hồ Xuân Hương 1.2km • Sân bay Liên Khương 28km',
+          map_pos: { top: '68%', left: '58%' },
+          so_khach_toi_da: 4,
+          phong_trong: 6,
+          trang_thai_mo_ban: true,
+          gradient: 'from-emerald-600 to-teal-800',
+          icon: 'fa-tree',
+          tien_ich: ['Ăn sáng', 'Hủy miễn phí', 'Flash Sale', 'Du lịch Xanh'],
+          mo_ta: 'Khu nghỉ dưỡng ẩn mình giữa rừng thông Đà Lạt với kiến trúc Pháp cổ điển, bao gồm buffet sáng nông sản địa phương.',
+          lich_trinh_goi_y: 'Ngày 1: Check-in rừng thông & dạo Hồ Xuân Hương • Ngày 2: Săn mây Cầu Đất & Thưởng thức cà phê Đà Lạt.',
+          goi_phong: [
+            { ten: 'Phòng Deluxe Hướng Rừng Thông (2 khách)', gia: 1650000 },
+            { ten: 'Bungalow Gia Đình Có Ban Công (4 khách)', gia: 2450000 },
+            { ten: 'Royal Pine Suite Lãng Mạn (2 khách)', gia: 3100000 }
+          ],
+          reviews: [
+            { author: 'Minh Thư', score: 9.6, date: '12/11/2026', comment: 'Không khí rừng thông buổi sáng cực kỳ thư giãn, buffet sáng ngon và nhân viên nhiệt tình.', reply: 'Cảm ơn chị Minh Thư! Dalat Pine Hill rất mong được đón tiếp gia đình mình trong kỳ nghỉ tới.' },
+            { author: 'Hoàng Phúc', score: 9.4, date: '04/11/2026', comment: 'Phòng sạch sẽ, thiết kế ấm cúng, cách Hồ Xuân Hương chỉ 5 phút đi xe.', reply: '' }
+          ]
+        },
+        {
+          id: 2,
+          ten_cho_o: 'Ocean Pearl Phu Quoc Beachfront Villa',
+          nha_cung_cap: 'Pearl Island Resorts',
+          dia_diem: 'Phú Quốc',
+          dia_chi: 'Bãi Trường, Dương Tơ, Phú Quốc',
+          loai_hinh: 'Villa',
+          vibe: 'Nghỉ dưỡng biển',
+          badge_dac_biet: 'Best Seller',
+          hang_sao: 5,
+          diem_danh_gia: 9.7,
+          giam_gia_phan_tram: 10,
+          gia_moi_dem: 3400000,
+          dien_tich: '165m² • 2 Phòng ngủ & Hồ bơi riêng',
+          khoang_cach: 'Giáp biển Bãi Trường • Cách Sân bay Phú Quốc 6km',
+          map_pos: { top: '82%', left: '26%' },
+          so_khach_toi_da: 6,
+          phong_trong: 3,
+          trang_thai_mo_ban: true,
+          gradient: 'from-sky-500 to-indigo-700',
+          icon: 'fa-umbrella-beach',
+          tien_ich: ['Hồ bơi', 'Giáp biển', 'Ăn sáng', 'Đưa đón sân bay', 'Bếp riêng', 'Flash Sale'],
+          mo_ta: 'Biệt thự sát biển sở hữu hồ bơi riêng hướng hoàng hôn Phú Quốc, miễn phí xe đưa đón sân bay 2 chiều.',
+          lich_trinh_goi_y: 'Ngày 1: Tắm biển Bãi Trường & Ngắm hoàng hôn • Ngày 2: Tour 4 đảo Hòn Thơm & Chợ đêm Dương Đông.',
+          goi_phong: [
+            { ten: 'Villa 2 Phòng Ngủ Hồ Bơi Riêng (4 khách)', gia: 3400000 },
+            { ten: 'Beachfront Grand Villa 3 Phòng Ngủ (6 khách)', gia: 4800000 }
+          ],
+          reviews: [
+            { author: 'Gia đình Anh Khoa', score: 9.8, date: '15/11/2026', comment: 'Biệt thự bước vài bước là chạm cát biển, hồ bơi riêng sạch đẹp, đón sân bay đúng giờ.', reply: 'Cảm ơn gia đình Anh Khoa đã tin tưởng lựa chọn Ocean Pearl!' }
+          ]
+        },
+        {
+          id: 3,
+          ten_cho_o: 'My Khe Blue Wave Hotel & Skybar',
+          nha_cung_cap: 'Central Coast Hotels',
+          dia_diem: 'Đà Nẵng',
+          dia_chi: '124 Võ Nguyên Giáp, Sơn Trà, Đà Nẵng',
+          loai_hinh: 'Khách sạn',
+          vibe: 'Nghỉ dưỡng biển',
+          badge_dac_biet: 'Ưa chuộng',
+          hang_sao: 4,
+          diem_danh_gia: 9.1,
+          giam_gia_phan_tram: 0,
+          gia_moi_dem: 980000,
+          dien_tich: '36m² • Ban công hướng biển',
+          khoang_cach: 'Cách Biển Mỹ Khê 100m • Cầu Rồng 2.5km',
+          map_pos: { top: '44%', left: '62%' },
+          so_khach_toi_da: 2,
+          phong_trong: 12,
+          trang_thai_mo_ban: true,
+          gradient: 'from-cyan-600 to-blue-800',
+          icon: 'fa-water',
+          tien_ich: ['Hồ bơi', 'Giáp biển', 'Ăn sáng', 'Hủy miễn phí', 'Thanh toán tại nơi ở'],
+          mo_ta: 'Chỉ 2 phút đi bộ ra bãi biển Mỹ Khê, hồ bơi vô cực tầng thượng ngắm toàn cảnh bán đảo Sơn Trà.',
+          lich_trinh_goi_y: 'Ngày 1: Tắm biển Mỹ Khê & Xem Cầu Rồng phun lửa • Ngày 2: Khám phá Bà Nà Hills & Bán đảo Sơn Trà.',
+          goi_phong: [
+            { ten: 'Phòng Superior Hướng Phố (2 khách)', gia: 980000 },
+            { ten: 'Phòng Premier Ocean View (2 khách)', gia: 1350000 }
+          ],
+          reviews: [
+            { author: 'Lan Anh', score: 9.1, date: '09/11/2026', comment: 'View biển từ hồ bơi tầng thượng xuất sắc, giá rất hợp lý ngay trung tâm biển Mỹ Khê.', reply: '' }
+          ]
+        },
+        {
+          id: 4,
+          ten_cho_o: 'Sapa Cloud Valley Eco Homestay',
+          nha_cung_cap: 'Hoang Lien Mountain Stays',
+          dia_diem: 'Sa Pa',
+          dia_chi: 'Bản Tả Van, Thị xã Sa Pa, Lào Cai',
+          loai_hinh: 'Homestay',
+          vibe: 'Săn mây & Núi rừng',
+          badge_dac_biet: 'Eco-Stay',
+          hang_sao: 3,
+          diem_danh_gia: 9.3,
+          giam_gia_phan_tram: 20,
+          gia_moi_dem: 580000,
+          dien_tich: '32m² • Nhà gỗ view thung lũng',
+          khoang_cach: 'Thung lũng Mường Hoa 0.5km • Cáp treo Fansipan 6km',
+          map_pos: { top: '12%', left: '34%' },
+          so_khach_toi_da: 4,
+          phong_trong: 5,
+          trang_thai_mo_ban: true,
+          gradient: 'from-teal-600 to-emerald-800',
+          icon: 'fa-mountain-sun',
+          tien_ich: ['Ăn sáng', 'Hủy miễn phí', 'Cho phép thú cưng', 'Du lịch Xanh', 'Flash Sale', 'Thanh toán tại nơi ở'],
+          mo_ta: 'Homestay gỗ ấm cúng nhìn thẳng ra ruộng bậc thang Mường Hoa, trải nghiệm săn mây buổi sớm ngay tại ban công.',
+          lich_trinh_goi_y: 'Ngày 1: Trekking bản Tả Van - Lao Chải • Ngày 2: Chinh phục đỉnh Fansipan & Thưởng thức lẩu cá hồi.',
+          goi_phong: [
+            { ten: 'Phòng Đôi View Thung Lũng Mây (2 khách)', gia: 580000 },
+            { ten: 'Nhà Gỗ Gia Đình Toàn Cảnh (4 khách)', gia: 1050000 }
+          ],
+          reviews: [
+            { author: 'Quốc Bảo', score: 9.4, date: '11/11/2026', comment: 'Mở cửa sổ ra là biển mây ngay trước mắt, chủ nhà siêu thân thiện.', reply: '' }
+          ]
+        },
+        {
+          id: 5,
+          ten_cho_o: 'Hoi An Lantern Riverside Bungalow',
+          nha_cung_cap: 'Thu Bon Heritage Stays',
+          dia_diem: 'Hội An',
+          dia_chi: '68 Huyền Trân Công Chúa, Cẩm Châu, Hội An',
+          loai_hinh: 'Bungalow',
+          vibe: 'Cặp đôi lãng mạn',
+          badge_dac_biet: 'Superhost',
+          hang_sao: 4,
+          diem_danh_gia: 9.4,
+          giam_gia_phan_tram: 12,
+          gia_moi_dem: 1120000,
+          dien_tich: '42m² • Sân vườn riêng',
+          khoang_cach: 'Cách Phố cổ Hội An 1.1km • Biển An Bàng 3.5km',
+          map_pos: { top: '48%', left: '64%' },
+          so_khach_toi_da: 2,
+          phong_trong: 7,
+          trang_thai_mo_ban: true,
+          gradient: 'from-amber-600 to-orange-800',
+          icon: 'fa-spa',
+          tien_ich: ['Hồ bơi', 'Ăn sáng', 'Hủy miễn phí', 'Du lịch Xanh', 'Flash Sale'],
+          mo_ta: 'Bungalow mái ngói cổ truyền ven sông Hoài, miễn phí xe đạp dạo phố cổ Hội An và trà chiều bên hồ bơi.',
+          lich_trinh_goi_y: 'Ngày 1: Đạp xe dạo Phố cổ & Thả đèn hoa đăng sông Hoài • Ngày 2: Rừng dừa Bảy Mẫu & Biển An Bàng.',
+          goi_phong: [
+            { ten: 'Garden View Bungalow (2 khách)', gia: 1120000 },
+            { ten: 'Riverfront Private Terrace Bungalow (2 khách)', gia: 1490000 }
+          ],
+          reviews: [
+            { author: 'Thanh Trúc', score: 9.5, date: '14/11/2026', comment: 'Yên bình, đạp xe vào phố cổ mất đúng 5 phút, bữa sáng cao lầu rất ngon.', reply: '' }
+          ]
+        },
+        {
+          id: 6,
+          ten_cho_o: 'Trang An Limestone Glamping & Farmstay',
+          nha_cung_cap: 'Ninh Binh Eco Travel',
+          dia_diem: 'Ninh Bình',
+          dia_chi: 'Thôn Khê Hạ, Ninh Xuân, Hoa Lư, Ninh Bình',
+          loai_hinh: 'Glamping',
+          vibe: 'Săn mây & Núi rừng',
+          badge_dac_biet: 'Eco-Stay',
+          hang_sao: 4,
+          diem_danh_gia: 9.2,
+          giam_gia_phan_tram: 0,
+          gia_moi_dem: 890000,
+          dien_tich: '40m² • Lều Safari máy lạnh',
+          khoang_cach: 'Cách KDL Tràng An 1.5km • Hang Múa 2.2km',
+          map_pos: { top: '24%', left: '46%' },
+          so_khach_toi_da: 4,
+          phong_trong: 8,
+          trang_thai_mo_ban: true,
+          gradient: 'from-lime-700 to-emerald-900',
+          icon: 'fa-campground',
+          tien_ich: ['Ăn sáng', 'Cho phép thú cưng', 'Hủy miễn phí', 'Du lịch Xanh', 'Thanh toán tại nơi ở'],
+          mo_ta: 'Lều glamping cao cấp điều hòa 2 chiều nằm giữa thung lũng núi đá vôi Tràng An, chèo thuyền kayak miễn phí.',
+          lich_trinh_goi_y: 'Ngày 1: Chèo thuyền Tràng An & Leo đỉnh Hang Múa • Ngày 2: Tham quan Tam Cốc - Bích Động.',
+          goi_phong: [
+            { ten: 'Lều Safari Deluxe 2 Giường (2 khách)', gia: 890000 },
+            { ten: 'Lều Gia Đình View Núi Đá Vôi (4 khách)', gia: 1450000 }
+          ],
+          reviews: [
+            { author: 'Đức Huy', score: 9.2, date: '08/11/2026', comment: 'Trải nghiệm cắm trại sang trọng mà vẫn đầy đủ tiện nghi như khách sạn.', reply: '' }
+          ]
+        },
+        {
+          id: 7,
+          ten_cho_o: 'Saigon Central Luxury Serviced Suites',
+          nha_cung_cap: 'Metro Living Vietnam',
+          dia_diem: 'TP. Hồ Chí Minh',
+          dia_chi: '45 Lê Thánh Tôn, Quận 1, TP. Hồ Chí Minh',
+          loai_hinh: 'Căn hộ',
+          vibe: 'Trung tâm & Công tác',
+          badge_dac_biet: 'Business Choice',
+          hang_sao: 4,
+          diem_danh_gia: 8.9,
+          giam_gia_phan_tram: 0,
+          gia_moi_dem: 1250000,
+          dien_tich: '55m² • Bếp & Máy giặt riêng',
+          khoang_cach: 'Cách Nhà hát Thành phố 400m • Chợ Bến Thành 900m',
+          map_pos: { top: '76%', left: '47%' },
+          so_khach_toi_da: 4,
+          phong_trong: 9,
+          trang_thai_mo_ban: true,
+          gradient: 'from-slate-700 to-sky-900',
+          icon: 'fa-city',
+          tien_ich: ['Hồ bơi', 'Bếp riêng', 'Hủy miễn phí'],
+          mo_ta: 'Căn hộ dịch vụ cao cấp ngay trung tâm Quận 1, đầy đủ bếp nấu, máy giặt riêng, thuận tiện công tác & du lịch.',
+          lich_trinh_goi_y: 'Ngày 1: Phố đi bộ Nguyễn Huệ & Dinh Độc Lập • Ngày 2: Bảo tàng Mỹ thuật & Ẩm thực Quận 1.',
+          goi_phong: [
+            { ten: 'Căn hộ Studio Executive (2 khách)', gia: 1250000 },
+            { ten: 'Căn hộ 2 Phòng Ngủ Trung Tâm (4 khách)', gia: 1950000 }
+          ],
+          reviews: [
+            { author: 'Tuấn Kiệt', score: 8.9, date: '10/11/2026', comment: 'Vị trí siêu tiện lợi ngay Quận 1, căn hộ rộng rãi có sẵn máy giặt sấy.', reply: '' }
+          ]
+        },
+        {
+          id: 8,
+          ten_cho_o: 'Nha Trang Coral Bay Resort & Spa',
+          nha_cung_cap: 'Khanh Hoa Tourism Corp',
+          dia_diem: 'Nha Trang',
+          dia_chi: 'Phạm Văn Đồng, Vĩnh Hòa, Nha Trang',
+          loai_hinh: 'Resort',
+          vibe: 'Gia đình & Nhóm',
+          badge_dac_biet: 'Family Top Pick',
+          hang_sao: 5,
+          diem_danh_gia: 9.4,
+          giam_gia_phan_tram: 15,
+          gia_moi_dem: 1890000,
+          dien_tich: '52m² • Ban công nhìn ra vịnh',
+          khoang_cach: 'Bãi biển riêng • Cách Tháp Bà Ponagar 3.2km',
+          map_pos: { top: '64%', left: '66%' },
+          so_khach_toi_da: 4,
+          phong_trong: 7,
+          trang_thai_mo_ban: true,
+          gradient: 'from-blue-600 to-teal-700',
+          icon: 'fa-sailboat',
+          tien_ich: ['Hồ bơi', 'Giáp biển', 'Ăn sáng', 'Đưa đón sân bay', 'Flash Sale'],
+          mo_ta: 'Tổ hợp nghỉ dưỡng ven vịnh Nha Trang với bãi tắm riêng, khu vui chơi trẻ em và câu lạc bộ thể thao biển.',
+          lich_trinh_goi_y: 'Ngày 1: Tắm biển & Tắm bùn khoáng nóng • Ngày 2: Vui chơi VinWonders Hòn Tre & Hải sản bờ kè.',
+          goi_phong: [
+            { ten: 'Phòng Deluxe Hướng Vịnh (2 khách)', gia: 1890000 },
+            { ten: 'Suite Gia Đình Giáp Biển (4 khách)', gia: 2850000 }
+          ],
+          reviews: [
+            { author: 'Ngọc Mai', score: 9.4, date: '13/11/2026', comment: 'Hồ bơi lớn đẹp, bãi biển riêng sạch, rất hợp cho gia đình có trẻ nhỏ.', reply: '' }
+          ]
+        },
+        {
+          id: 9,
+          ten_cho_o: 'Vung Tau Cliffside Pool Villa',
+          nha_cung_cap: 'Southern Coast Villas',
+          dia_diem: 'Vũng Tàu',
+          dia_chi: '88 Trần Phú, Phường 5, Vũng Tàu',
+          loai_hinh: 'Villa',
+          vibe: 'Gia đình & Nhóm',
+          badge_dac_biet: 'Group Favorite',
+          hang_sao: 4,
+          diem_danh_gia: 9.0,
+          giam_gia_phan_tram: 10,
+          gia_moi_dem: 2650000,
+          dien_tich: '210m² • 3 Phòng ngủ & Sân BBQ',
+          khoang_cach: 'Sát biển Bãi Dâu • Cách Bạch Dinh 1.8km',
+          map_pos: { top: '79%', left: '53%' },
+          so_khach_toi_da: 8,
+          phong_trong: 4,
+          trang_thai_mo_ban: true,
+          gradient: 'from-indigo-600 to-cyan-700',
+          icon: 'fa-house-chimney-window',
+          tien_ich: ['Hồ bơi', 'Giáp biển', 'Bếp riêng', 'Cho phép thú cưng', 'Flash Sale'],
+          mo_ta: 'Villa sườn đồi view biển Bãi Dâu trọn góc 180 độ, có sân BBQ ngoài trời, bếp đầy đủ dụng cụ cho nhóm bạn & gia đình.',
+          lich_trinh_goi_y: 'Ngày 1: Check-in Bãi Dâu & Tiệc nướng BBQ tại Villa • Ngày 2: Ngọn Hải Đăng & Thưởng thức bánh khọt.',
+          goi_phong: [
+            { ten: 'Villa 3 Phòng Ngủ Hồ Bơi Tràn Viền (6 khách)', gia: 2650000 },
+            { ten: 'Villa 4 Phòng Ngủ Sân BBQ Biển (8 khách)', gia: 3500000 }
+          ],
+          reviews: [
+            { author: 'Nhóm Bạn Bách Khoa', score: 9.0, date: '16/11/2026', comment: 'Tổ chức tiệc BBQ buổi tối nhìn xuống biển Vũng Tàu cực kỳ chill!', reply: '' }
+          ]
+        },
+        {
+          id: 10,
+          ten_cho_o: 'Quy Nhon Eo Gio Sunrise Boutique Hotel',
+          nha_cung_cap: 'Binh Dinh Hospitality',
+          dia_diem: 'Quy Nhơn',
+          dia_chi: 'Nhơn Lý, Thành phố Quy Nhơn, Bình Định',
+          loai_hinh: 'Khách sạn',
+          vibe: 'Nghỉ dưỡng biển',
+          badge_dac_biet: 'Trending',
+          hang_sao: 4,
+          diem_danh_gia: 9.3,
+          giam_gia_phan_tram: 0,
+          gia_moi_dem: 850000,
+          dien_tich: '34m² • View biển Nhơn Lý',
+          khoang_cach: 'Cách Eo Gió 400m • Bến cano Kỳ Co 600m',
+          map_pos: { top: '56%', left: '66%' },
+          so_khach_toi_da: 2,
+          phong_trong: 10,
+          trang_thai_mo_ban: true,
+          gradient: 'from-sky-600 to-teal-700',
+          icon: 'fa-sun',
+          tien_ich: ['Giáp biển', 'Ăn sáng', 'Hủy miễn phí', 'Thanh toán tại nơi ở'],
+          mo_ta: 'Cách Eo Gió và Kỳ Co chỉ 3 phút di chuyển, thiết kế Địa Trung Hải trắng xanh đón bình minh sớm nhất Việt Nam.',
+          lich_trinh_goi_y: 'Ngày 1: Đón bình minh Eo Gió & Lặn ngắm san hô Kỳ Co • Ngày 2: Đồi cát Phương Mai & Tháp Đôi.',
+          goi_phong: [
+            { ten: 'Phòng Đôi Santorini View Biển (2 khách)', gia: 850000 },
+            { ten: 'Phòng Junior Suite Ban Công Biển (2 khách)', gia: 1180000 }
+          ],
+          reviews: [
+            { author: 'Phương Thảo', score: 9.3, date: '07/11/2026', comment: 'Góc nào chụp ảnh cũng đẹp, sát Eo Gió nên đi chơi rất tiện.', reply: '' }
+          ]
+        },
+        {
+          id: 11,
+          ten_cho_o: 'Hue Imperial Garden Heritage Resort',
+          nha_cung_cap: 'Ancient Capital Hospitality',
+          dia_diem: 'Huế',
+          dia_chi: '22 Lê Lợi, Vĩnh Ninh, Thành phố Huế',
+          loai_hinh: 'Resort',
+          vibe: 'Văn hóa & Di sản',
+          badge_dac_biet: 'Heritage Pick',
+          hang_sao: 5,
+          diem_danh_gia: 9.5,
+          giam_gia_phan_tram: 15,
+          gia_moi_dem: 1550000,
+          dien_tich: '50m² • Kiến trúc nhà vườn Huế',
+          khoang_cach: 'Ven sông Hương • Cách Đại Nội Huế 1.5km',
+          map_pos: { top: '40%', left: '57%' },
+          so_khach_toi_da: 4,
+          phong_trong: 6,
+          trang_thai_mo_ban: true,
+          gradient: 'from-purple-700 to-indigo-900',
+          icon: 'fa-landmark',
+          tien_ich: ['Hồ bơi', 'Ăn sáng', 'Hủy miễn phí', 'Du lịch Xanh', 'Flash Sale'],
+          mo_ta: 'Không gian nhà vườn cung đình thanh tịnh bên dòng sông Hương, thưởng thức trà cung đình và ẩm thực Huế truyền thống.',
+          lich_trinh_goi_y: 'Ngày 1: Tham quan Đại Nội Huế & Chùa Thiên Mụ • Ngày 2: Lăng Tự Đức & Nghe ca Huế trên sông Hương.',
+          goi_phong: [
+            { ten: 'Phòng Deluxe Hướng Vườn Cung Đình (2 khách)', gia: 1550000 },
+            { ten: 'Imperial River View Suite (4 khách)', gia: 2350000 }
+          ],
+          reviews: [
+            { author: 'Văn Nam', score: 9.5, date: '15/11/2026', comment: 'Khuôn viên cây xanh tuyệt đẹp, buổi sáng ăn bún bò Huế ngay tại resort rất ngon.', reply: '' }
+          ]
+        },
+        {
+          id: 12,
+          ten_cho_o: 'Moc Chau Tea Hill Wooden Bungalow',
+          nha_cung_cap: 'Northwest Highland Stays',
+          dia_diem: 'Mộc Châu',
+          dia_chi: 'Tiểu khu Chè Cờ Đỏ, Nông trường Mộc Châu, Sơn La',
+          loai_hinh: 'Bungalow',
+          vibe: 'Săn mây & Núi rừng',
+          badge_dac_biet: 'Eco-Stay',
+          hang_sao: 3,
+          diem_danh_gia: 9.1,
+          giam_gia_phan_tram: 10,
+          gia_moi_dem: 690000,
+          dien_tich: '35m² • Giữa đồi chè xanh',
+          khoang_cach: 'Đồi chè Trái Tim 800m • Thác Dải Yếm 4km',
+          map_pos: { top: '19%', left: '36%' },
+          so_khach_toi_da: 4,
+          phong_trong: 7,
+          trang_thai_mo_ban: true,
+          gradient: 'from-green-600 to-teal-800',
+          icon: 'fa-leaf',
+          tien_ich: ['Ăn sáng', 'Cho phép thú cưng', 'Du lịch Xanh', 'Thanh toán tại nơi ở', 'Flash Sale'],
+          mo_ta: 'Bungalow gỗ nằm giữa đồi chè xanh mướt cao nguyên Mộc Châu, trải nghiệm hái chè buổi sáng và đốt lửa trại tối.',
+          lich_trinh_goi_y: 'Ngày 1: Đồi chè Trái Tim & Rừng thông Bản Áng • Ngày 2: Thác Dải Yếm & Cầu kính Bạch Long.',
+          goi_phong: [
+            { ten: 'Bungalow Đôi Giữa Đồi Chè (2 khách)', gia: 690000 },
+            { ten: 'Bungalow Gia Đình View Đồi (4 khách)', gia: 1150000 }
+          ],
+          reviews: [
+            { author: 'Thu Hà', score: 9.1, date: '11/11/2026', comment: 'Không khí trong lành mát mẻ, mở cửa là thấy đồi chè bát ngát.', reply: '' }
+          ]
+        }
+      ];
+
+      // Mã giảm giá hợp lệ
+      const promoCodes = {
+        'STAYVISTA15': { type: 'percent', value: 15, label: 'Giảm 15% tổng đơn' },
+        'SUMMER200':   { type: 'fixed',   value: 200000, label: 'Giảm trực tiếp 200.000đ' },
+        'VIP300':      { type: 'fixed',   value: 300000, label: 'Ưu đãi VIP giảm 300.000đ' }
+      };
+
+      // State toàn cục
+      let currencyMode = 'VND'; // 'VND' hoặc 'USD'
+      const USD_RATE = 25000;
+      let userPoints = 2500;
+      let wishlistIds = [1, 2];
+      let compareIds = [1, 2];
+      let recentlyViewedIds = [1, 2, 11];
+      let activeVibe = 'all';
+      let currentLayout = 'grid'; // 'grid' | 'list' | 'map'
+      let appliedPromo = null;
+
+      let bookings = [
+        {
+          id: 'BK-202601',
+          cho_o_id: 1,
+          ten_cho_o: 'Dalat Pine Hill Boutique Resort',
+          goi_phong: 'Phòng Deluxe Hướng Rừng Thông (2 khách)',
+          addons: ['Đưa đón sân bay'],
+          payment_method: 'Ví điện tử MoMo / VNPay QR',
+          ho_ten: 'Trần Quang Trí Nguyên',
+          so_dien_thoai: '0904569105',
+          email: 'tringuyen.uth@gmail.com',
+          ngay_nhan: '2026-11-22',
+          ngay_tra: '2026-11-24',
+          tong_tien: 3299400,
+          trang_thai: 'Đã xác nhận'
+        },
+        {
+          id: 'BK-202602',
+          cho_o_id: 2,
+          ten_cho_o: 'Ocean Pearl Phu Quoc Beachfront Villa',
+          goi_phong: 'Villa 2 Phòng Ngủ Hồ Bơi Riêng (4 khách)',
+          addons: ['Set bữa tối đặc sản'],
+          payment_method: 'Thẻ Quốc tế Visa / Mastercard',
+          ho_ten: 'Lê Hoàng Minh',
+          so_dien_thoai: '0918223344',
+          email: 'minhle@gmail.com',
+          ngay_nhan: '2026-12-05',
+          ngay_tra: '2026-12-08',
+          tong_tien: 10292400,
+          trang_thai: 'Chờ xác nhận'
+        }
+      ];
+
+      function formatMoney(vnd) {
+        const val = Number(vnd) || 0;
+        if (currencyMode === 'USD') {
+          return '$' + (val / USD_RATE).toFixed(1) + ' USD';
+        }
+        return Math.round(val).toLocaleString('vi-VN') + ' đ';
+      }
+
+      function showToast(msg) {
+        $('#toastMessage').text(msg);
+        $('#toastBanner').removeClass('hidden').hide().fadeIn(180);
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => $('#toastBanner').fadeOut(250), 2600);
+      }
+
+      // Ngày mặc định
+      const todayStr = new Date().toISOString().split('T')[0];
+      const next2DaysStr = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
+      $('#searchCheckIn').val(todayStr);
+      $('#searchCheckOut').val(next2DaysStr);
+
+      // 2. CÔNG CỤ TOP BAR: TIỀN TỆ, WIREFRAME & API/DB OVERLAY
+      $('#toggleCurrencyBtn').on('click', function () {
+        currencyMode = currencyMode === 'VND' ? 'USD' : 'VND';
+        $('#currencyLabel').text(currencyMode === 'VND' ? 'VNĐ (₫)' : 'USD ($)');
+        $('#maxPriceLabel').text(formatMoney($('#filterMaxPrice').val()));
+        renderAll();
+        showToast(`Đã chuyển đơn vị tiền tệ sang ${currencyMode}`);
+      });
+
+      $('#toggleWireframeBtn').on('click', function () {
+        $('body').toggleClass('wireframe-mode');
+        const active = $('body').hasClass('wireframe-mode');
+        $('#wfToggleText').text(active ? 'Wireframe: BẬT' : 'Wireframe: TẮT');
+      });
+
+      $('#toggleApiOverlayBtn').on('click', function () {
+        $('body').toggleClass('api-overlay-mode');
+        const active = $('body').hasClass('api-overlay-mode');
+        $('#apiOverlayText').text(active ? 'API/DB Tags: BẬT' : 'API/DB Tags: TẮT');
+      });
+
+      // 3. CHUYỂN VIEW CHÍNH
+      function switchView(viewName) {
+        $('.app-view').addClass('hidden');
+        $(`#view-${viewName}`).removeClass('hidden');
+        $('.view-btn').removeClass('bg-teal-600 text-white').addClass('text-slate-600 hover:bg-slate-100');
+        $(`.view-btn[data-view="${viewName}"]`).removeClass('text-slate-600 hover:bg-slate-100').addClass('bg-teal-600 text-white');
+        if (viewName === 'concierge') renderConcierge();
+      }
+
+      $('.view-btn, .view-jump').on('click', function () {
+        switchView($(this).data('view'));
+      });
+
+      // Copy mã khuyến mãi nhanh
+      $('.copy-promo-btn').on('click', function () {
+        const code = $(this).data('code');
+        $('#promoCodeInput').val(code);
+        showToast(`Đã sao chép mã ưu đãi ${code}!`);
+      });
+
+      // Chuyển chế độ hiển thị: Grid / List / Map
+      $('.layout-btn').on('click', function () {
+        currentLayout = $(this).data('layout');
+        $('.layout-btn').removeClass('bg-white text-teal-700 font-bold shadow-xs').addClass('text-slate-600 font-semibold');
+        $(this).removeClass('text-slate-600 font-semibold').addClass('bg-white text-teal-700 font-bold shadow-xs');
+
+        if (currentLayout === 'map') {
+          $('#interactiveMapPanel').removeClass('hidden');
+          $('#accommodationList').attr('class', 'grid grid-cols-1 md:grid-cols-2 gap-5');
+        } else if (currentLayout === 'list') {
+          $('#interactiveMapPanel').addClass('hidden');
+          $('#accommodationList').attr('class', 'grid grid-cols-1 gap-4');
+        } else {
+          $('#interactiveMapPanel').addClass('hidden');
+          $('#accommodationList').attr('class', 'grid grid-cols-1 md:grid-cols-2 gap-5');
+        }
+        renderAccommodations();
+      });
+
+      // 4. LỌC & RENDER DANH SÁCH CHỖ Ở + BẢN ĐỒ TƯƠNG TÁC
+      function getFilteredAccommodations() {
+        const kw = ($('#searchKeyword').val() || '').toLowerCase().trim();
+        const dest = $('#searchDestination').val();
+        const guests = Number($('#searchGuests').val());
+        const maxPrice = Number($('#filterMaxPrice').val());
+        const minStars = Number($('#filterMinStars').val());
+        const minRating = Number($('#filterMinRating').val());
+        const sortBy = $('#sortSelect').val();
+
+        const selectedTypes = $('.filter-type:checked').map(function () { return $(this).val(); }).get();
+        const selectedAmenities = $('.filter-amenity:checked').map(function () { return $(this).val(); }).get();
+
+        let filtered = accommodations.filter(item => {
+          if (!item.trang_thai_mo_ban) return false;
+          if (kw && !`${item.ten_cho_o} ${item.dia_diem} ${item.dia_chi} ${item.nha_cung_cap} ${item.loai_hinh}`.toLowerCase().includes(kw)) return false;
+          if (dest !== 'all' && item.dia_diem !== dest) return false;
+          if (activeVibe !== 'all' && item.vibe !== activeVibe) return false;
+          if (item.so_khach_toi_da < guests && guests > 2) return false;
+          if (item.gia_moi_dem > maxPrice) return false;
+          if (item.hang_sao < minStars) return false;
+          if (item.diem_danh_gia < minRating) return false;
+          if (!selectedTypes.includes(item.loai_hinh)) return false;
+          for (let am of selectedAmenities) {
+            if (!item.tien_ich.includes(am)) return false;
+          }
+          return true;
+        });
+
+        if (sortBy === 'price-asc') filtered.sort((a, b) => a.gia_moi_dem - b.gia_moi_dem);
+        else if (sortBy === 'price-desc') filtered.sort((a, b) => b.gia_moi_dem - a.gia_moi_dem);
+        else if (sortBy === 'rating-desc') filtered.sort((a, b) => b.diem_danh_gia - a.diem_danh_gia);
+        else if (sortBy === 'discount-desc') filtered.sort((a, b) => b.giam_gia_phan_tram - a.giam_gia_phan_tram);
+
+        return filtered;
+      }
+
+      function renderInteractiveMap(filtered) {
+        const $pins = $('#mapPinsContainer').empty();
+        filtered.forEach(item => {
+          const effectivePrice = item.giam_gia_phan_tram > 0
+            ? Math.round(item.gia_moi_dem * (1 - item.giam_gia_phan_tram / 100))
+            : item.gia_moi_dem;
+          const shortPrice = currencyMode === 'USD'
+            ? '$' + Math.round(effectivePrice / USD_RATE)
+            : (effectivePrice / 1000).toFixed(0) + 'k';
+
+          $pins.append(`
+            <button type="button" data-id="${item.id}" style="top:${item.map_pos.top}; left:${item.map_pos.left};"
+              class="map-pin-btn absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-slate-900 hover:bg-teal-600 text-white text-[11px] font-extrabold shadow-lg border-2 border-white transition transform hover:scale-110 z-10">
+              ${item.dia_diem}: ${shortPrice}
+            </button>
+          `);
+        });
+
+        if (filtered.length > 0) {
+          selectMapPin(filtered[0].id);
+        }
+      }
+
+      function selectMapPin(id) {
+        const item = accommodations.find(a => a.id === Number(id));
+        if (!item) return;
+        $('.map-pin-btn').removeClass('bg-teal-600 scale-110').addClass('bg-slate-900');
+        $(`.map-pin-btn[data-id="${item.id}"]`).removeClass('bg-slate-900').addClass('bg-teal-600 scale-110');
+
+        const discounted = item.giam_gia_phan_tram > 0
+          ? Math.round(item.gia_moi_dem * (1 - item.giam_gia_phan_tram / 100))
+          : item.gia_moi_dem;
+
+        $('#mapSelectedCard').html(`
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="badge-pill px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px]">${item.loai_hinh} • ${item.dia_diem}</span>
+              <span class="font-extrabold text-amber-600">${item.diem_danh_gia}/10 ★</span>
+            </div>
+            <h5 class="font-extrabold text-sm text-slate-900">${item.ten_cho_o}</h5>
+            <p class="text-[11px] text-slate-500">${item.khoang_cach}</p>
+            <p class="text-[11px] text-slate-600 line-clamp-2">${item.mo_ta}</p>
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="block text-[10px] text-slate-400">Giá từ / đêm</span>
+                <strong class="text-sm text-teal-700">${formatMoney(discounted)}</strong>
+              </div>
+              <button data-id="${item.id}" class="open-detail-btn btn-cta px-3 py-1.5 rounded-lg bg-teal-600 text-white font-bold">Xem & Đặt</button>
+            </div>
+          </div>
+        `);
+      }
+
+      $(document).on('click', '.map-pin-btn', function () {
+        selectMapPin($(this).data('id'));
+      });
+
+      function renderAccommodations() {
+        const filtered = getFilteredAccommodations();
+        $('#resultCount').text(filtered.length);
+        renderInteractiveMap(filtered);
+
+        const $list = $('#accommodationList').empty();
+        if (filtered.length === 0) {
+          $list.append(`
+            <div class="col-span-full wf-panel bg-white p-8 rounded-2xl border border-slate-200 text-center">
+              <i class="fa-solid fa-compass text-3xl text-slate-300 mb-2"></i>
+              <p class="font-bold text-slate-700">Không tìm thấy chỗ ở phù hợp với tiêu chí đang chọn</p>
+              <p class="text-xs text-slate-500 mt-1">Hãy bấm "Đặt lại" ở thanh bộ lọc bên trái để xem toàn bộ 12 chỗ ở.</p>
+            </div>
+          `);
+          return;
+        }
+
+        filtered.forEach(item => {
+          const starsHtml = '★'.repeat(item.hang_sao);
+          const isCompared = compareIds.includes(item.id);
+          const isWished = wishlistIds.includes(item.id);
+          const discountedPrice = item.giam_gia_phan_tram > 0
+            ? Math.round(item.gia_moi_dem * (1 - item.giam_gia_phan_tram / 100))
+            : item.gia_moi_dem;
+
+          const amenitiesHtml = item.tien_ich.filter(t => t !== 'Flash Sale').slice(0, 3).map(t =>
+            `<span class="badge-pill px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">${t}</span>`
+          ).join('');
+
+          const isListLayout = currentLayout === 'list';
+
+          $list.append(`
+            <article class="wf-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex ${isListLayout ? 'flex-col sm:flex-row' : 'flex-col'} justify-between hover:shadow-md transition">
+              <div class="${isListLayout ? 'sm:w-64 shrink-0' : ''}">
+                <div class="wf-img-placeholder ${isListLayout ? 'h-full min-h-[160px]' : 'h-40'} bg-gradient-to-br ${item.gradient} p-4 text-white flex flex-col justify-between relative">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="badge-pill px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur text-[11px] font-bold">${item.loai_hinh} • ${starsHtml}</span>
+                    <div class="flex items-center gap-1.5">
+                      ${item.giam_gia_phan_tram > 0 ? `<span class="badge-pill px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[11px] font-extrabold">-${item.giam_gia_phan_tram}%</span>` : ''}
+                      <span class="badge-pill px-2 py-0.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold">${item.diem_danh_gia}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${item.dia_diem}</span>
+                    <span class="badge-pill px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">${item.badge_dac_biet}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-between">
+                <div class="p-4">
+                  <span class="wf-tag">[CARD: STAY_${item.id}]</span>
+                  <div class="flex items-center justify-between">
+                    <p class="text-[11px] text-teal-700 font-semibold">${item.nha_cung_cap}</p>
+                    <span class="text-[11px] text-slate-400">Còn ${item.phong_trong} phòng</span>
+                  </div>
+                  <h4 class="font-extrabold text-base text-slate-900 mt-0.5 line-clamp-1">${item.ten_cho_o}</h4>
+                  <p class="text-[11px] text-sky-700 font-medium mt-0.5 line-clamp-1"><i class="fa-solid fa-route mr-1"></i>${item.khoang_cach}</p>
+                  <div class="flex flex-wrap gap-1.5 mt-2.5">${amenitiesHtml}</div>
+                </div>
+
+                <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div>
+                    ${item.giam_gia_phan_tram > 0 ? `<span class="block text-[10px] text-slate-400 line-through">${formatMoney(item.gia_moi_dem)}</span>` : `<span class="block text-[10px] text-slate-400">Giá từ / đêm</span>`}
+                    <span class="text-base font-extrabold text-teal-700">${formatMoney(discountedPrice)}</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button data-id="${item.id}" class="toggle-wishlist-btn px-2.5 py-2 rounded-lg border ${isWished ? 'bg-rose-50 border-rose-300 text-rose-600' : 'bg-white border-slate-300 text-slate-500'} text-xs" title="Lưu yêu thích">
+                      <i class="fa-${isWished ? 'solid' : 'regular'} fa-heart"></i>
+                    </button>
+                    <button data-id="${item.id}" class="toggle-compare-btn px-2.5 py-2 rounded-lg border ${isCompared ? 'bg-amber-50 border-amber-400 text-amber-700' : 'bg-white border-slate-300 text-slate-600'} text-xs" title="So sánh">
+                      <i class="fa-solid fa-scale-balanced"></i>
+                    </button>
+                    <button data-id="${item.id}" class="open-detail-btn btn-cta px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">
+                      Chi tiết & Đặt
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `);
+        });
+      }
+
+      // Lịch sử xem gần đây
+      function renderRecentlyViewed() {
+        const $box = $('#recentlyViewedList').empty();
+        recentlyViewedIds.slice(0, 3).forEach(id => {
+          const item = accommodations.find(a => a.id === id);
+          if (!item) return;
+          $box.append(`
+            <div data-id="${item.id}" class="open-detail-btn cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-teal-400 bg-slate-50 flex items-center justify-between gap-2 transition">
+              <div class="min-w-0">
+                <p class="font-bold text-xs text-slate-900 truncate">${item.ten_cho_o}</p>
+                <p class="text-[11px] text-slate-500">${item.dia_diem} • ${item.diem_danh_gia}★</p>
+              </div>
+              <span class="text-xs font-extrabold text-teal-700 shrink-0">${formatMoney(item.gia_moi_dem)}</span>
+            </div>
+          `);
+        });
+      }
+
+      // Sự kiện tìm kiếm & bộ lọc
+      $('#filterMaxPrice').on('input', function () {
+        $('#maxPriceLabel').text(formatMoney($(this).val()));
+        renderAccommodations();
+      });
+      $('#searchKeyword').on('input', renderAccommodations);
+      $('#btnSearchAccommodations, #searchDestination, #searchGuests, #filterMinStars, #filterMinRating, #sortSelect, .filter-type, .filter-amenity').on('change click', renderAccommodations);
+
+      $('.vibe-btn').on('click', function () {
+        activeVibe = $(this).data('vibe');
+        $('.vibe-btn').removeClass('bg-white text-slate-900 font-bold').addClass('bg-white/15 text-white font-semibold');
+        $(this).removeClass('bg-white/15 text-white font-semibold').addClass('bg-white text-slate-900 font-bold');
+        renderAccommodations();
+      });
+
+      $('#resetFiltersBtn').on('click', function () {
+        $('#searchKeyword').val('');
+        $('#searchDestination').val('all');
+        $('#searchGuests').val('2');
+        $('#filterMaxPrice').val(6000000);
+        $('#maxPriceLabel').text(formatMoney(6000000));
+        $('#filterMinStars').val('0');
+        $('#filterMinRating').val('0');
+        $('.filter-type').prop('checked', true);
+        $('.filter-amenity').prop('checked', false);
+        activeVibe = 'all';
+        $('.vibe-btn').removeClass('bg-white text-slate-900 font-bold').addClass('bg-white/15 text-white font-semibold');
+        $('.vibe-btn[data-vibe="all"]').removeClass('bg-white/15 text-white font-semibold').addClass('bg-white text-slate-900 font-bold');
+        renderAccommodations();
+      });
+
+      // 5. TRỢ LÝ GỢI Ý CHỖ Ở THÔNG MINH & LỊCH TRÌNH (AI STAY CONCIERGE)
+      function renderConcierge() {
+        const group = $('#conciergeGroup').val();
+        const nights = Number($('#conciergeNights').val());
+        const budget = Number($('#conciergeBudget').val());
+        const priority = $('#conciergePriority').val();
+
+        const scored = accommodations.filter(a => a.trang_thai_mo_ban).map(item => {
+          let score = 68;
+          if (item.vibe === group) score += 16;
+          if (item.tien_ich.includes(priority)) score += 10;
+          if (item.gia_moi_dem <= budget) score += 5;
+          else score -= 8;
+          score = Math.min(99, Math.max(72, score));
+          return { ...item, matchScore: score };
+        }).sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
+
+        const $res = $('#conciergeResults').empty();
+        scored.forEach((item, idx) => {
+          const effectiveNight = item.giam_gia_phan_tram > 0
+            ? Math.round(item.gia_moi_dem * (1 - item.giam_gia_phan_tram / 100))
+            : item.gia_moi_dem;
+          const totalTripRoom = effectiveNight * nights;
+
+          $res.append(`
+            <div class="wf-card p-5 rounded-2xl border border-purple-200 bg-purple-50/30 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="badge-pill px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-extrabold">Đề xuất #${idx + 1} • ${item.matchScore}% Phù hợp</span>
+                  <span class="text-xs font-extrabold text-amber-600">${item.diem_danh_gia}★</span>
+                </div>
+                <h4 class="font-extrabold text-base text-slate-900">${item.ten_cho_o}</h4>
+                <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-teal-600 mr-1"></i>${item.dia_diem} • ${item.loai_hinh}</p>
+
+                <div class="p-3 rounded-xl bg-white border border-purple-100 text-xs space-y-1">
+                  <p class="font-bold text-purple-900"><i class="fa-solid fa-calendar-days mr-1"></i>Gợi ý lịch trình ${nights + 1}N${nights}Đ:</p>
+                  <p class="text-slate-600 leading-relaxed">${item.lich_trinh_goi_y}</p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-purple-100 flex items-center justify-between">
+                <div>
+                  <span class="block text-[10px] text-slate-500">Trọn gói ${nights} đêm phòng</span>
+                  <strong class="text-sm text-teal-700">${formatMoney(totalTripRoom)}</strong>
+                </div>
+                <button data-id="${item.id}" class="open-detail-btn btn-cta px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold">
+                  Đặt gói này
+                </button>
+              </div>
+            </div>
+          `);
+        });
+      }
+
+      $('#runConciergeBtn').on('click', function () {
+        renderConcierge();
+        showToast('Trợ lý đã cập nhật Top 3 chỗ ở & lịch trình phù hợp nhất!');
+      });
+
+      // 6. WISHLIST (YÊU THÍCH)
+      function renderWishlist() {
+        $('#wishlistCountBadge').text(wishlistIds.length);
+        const $grid = $('#wishlistGrid').empty();
+        if (wishlistIds.length === 0) {
+          $grid.html('<p class="col-span-full text-xs text-slate-500 py-6 text-center">Bạn chưa lưu chỗ ở yêu thích nào.</p>');
+          return;
+        }
+        wishlistIds.forEach(id => {
+          const item = accommodations.find(a => a.id === id);
+          if (!item) return;
+          $grid.append(`
+            <div class="wf-card p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="badge-pill px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[11px] font-bold">${item.loai_hinh} • ${item.dia_diem}</span>
+                  <button data-id="${item.id}" class="toggle-wishlist-btn text-rose-600 text-sm" title="Bỏ yêu thích"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+                <h4 class="font-extrabold text-sm text-slate-900 mt-2">${item.ten_cho_o}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${item.khoang_cach}</p>
+                <p class="text-sm font-extrabold text-teal-700 mt-2">${formatMoney(item.gia_moi_dem)} / đêm</p>
+              </div>
+              <button data-id="${item.id}" class="open-detail-btn btn-cta mt-3 w-full py-2 rounded-lg bg-teal-600 text-white text-xs font-bold">Xem & Đặt phòng</button>
+            </div>
+          `);
+        });
+      }
+
+      $(document).on('click', '.toggle-wishlist-btn', function () {
+        const id = Number($(this).data('id'));
+        if (wishlistIds.includes(id)) {
+          wishlistIds = wishlistIds.filter(x => x !== id);
+          showToast('Đã xóa khỏi danh sách Yêu thích');
+        } else {
+          wishlistIds.push(id);
+          showToast('Đã lưu vào danh sách Yêu thích!');
+        }
+        renderAll();
+      });
+
+      // 7. SO SÁNH CHỖ Ở
+      function renderComparison() {
+        $('#compareCountBadge').text(compareIds.length);
+        const $box = $('#compareContainer').empty();
+        if (compareIds.length === 0) {
+          $box.html('<p class="text-xs text-slate-500 py-6 text-center">Chưa có chỗ ở nào được chọn để so sánh.</p>');
+          return;
+        }
+        const items = compareIds.map(id => accommodations.find(a => a.id === id)).filter(Boolean);
+        let headerCols = '<th class="py-3 px-4 bg-slate-100 text-slate-600 w-44">Tiêu chí so sánh</th>';
+        items.forEach(it => {
+          headerCols += `<th class="py-3 px-4 bg-slate-100 text-slate-900 font-extrabold">${it.ten_cho_o}</th>`;
+        });
+
+        const rows = [
+          ['Điểm đến & Khoảng cách', items.map(i => `<strong>${i.dia_diem}</strong><br/><span class="text-[11px] text-slate-500">${i.khoang_cach}</span>`)],
+          ['Loại hình & Diện tích', items.map(i => `${i.loai_hinh} (${'★'.repeat(i.hang_sao)})<br/><span class="text-[11px] text-slate-500">${i.dien_tich}</span>`)],
+          ['Nhà cung cấp', items.map(i => i.nha_cung_cap)],
+          ['Điểm đánh giá', items.map(i => `<strong class="text-amber-600">${i.diem_danh_gia}/10</strong> (${i.reviews.length} nhận xét)`)],
+          ['Giá niêm yết / đêm', items.map(i => `<strong class="text-teal-700">${formatMoney(i.gia_moi_dem)}</strong>`)],
+          ['Ưu đãi giảm giá', items.map(i => i.giam_gia_phan_tram > 0 ? `<span class="text-rose-600 font-bold">Giảm ${i.giam_gia_phan_tram}%</span>` : 'Giá chuẩn')],
+          ['Tiện ích nổi bật', items.map(i => i.tien_ich.join(', '))],
+          ['Đặt phòng nhanh', items.map(i => `<button data-id="${i.id}" class="open-detail-btn btn-cta px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold">Đặt nơi này</button>`)]
+        ];
+
+        const bodyHtml = rows.map(([label, vals]) => `
+          <tr class="border-b border-slate-200">
+            <td class="py-3 px-4 font-bold text-slate-700 bg-slate-50">${label}</td>
+            ${vals.map(v => `<td class="py-3 px-4 text-slate-700">${v}</td>`).join('')}
+          </tr>
+        `).join('');
+
+        $box.html(`
+          <table class="w-full text-left border-collapse text-xs border border-slate-200">
+            <thead><tr>${headerCols}</tr></thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        `);
+      }
+
+      $(document).on('click', '.toggle-compare-btn', function () {
+        const id = Number($(this).data('id'));
+        if (compareIds.includes(id)) {
+          compareIds = compareIds.filter(x => x !== id);
+          showToast('Đã bỏ khỏi bảng So sánh');
+        } else {
+          if (compareIds.length >= 3) {
+            alert('Chỉ được chọn tối đa 3 chỗ ở để so sánh!');
+            return;
+          }
+          compareIds.push(id);
+          showToast('Đã thêm vào bảng So sánh!');
+        }
+        renderAll();
+      });
+
+      $('#clearCompareBtn').on('click', function () {
+        compareIds = [];
+        renderAll();
+      });
+
+      // 8. MODAL CHI TIẾT CHỖ Ở, ĐÁNH GIÁ & ĐẶT PHÒNG + ĐỔI ĐIỂM THƯỞNG
+      let currentDetailItem = null;
+
+      function renderModalReviews(item) {
+        $('#modalRatingScore').text(item.diem_danh_gia);
+        $('#modalReviewCount').text(`${item.reviews.length} nhận xét`);
+        const $rList = $('#modalReviewsList').empty();
+        item.reviews.forEach(r => {
+          $rList.append(`
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <strong class="text-slate-900">${r.author}</strong>
+                <span class="badge-pill px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">${r.score}/10 • ${r.date}</span>
+              </div>
+              <p class="text-slate-600">${r.comment}</p>
+              ${r.reply ? `<div class="pl-2.5 border-l-2 border-teal-500 text-[11px] text-teal-800 bg-teal-50/60 p-1.5 rounded-r"><strong>Phản hồi từ Nhà cung cấp:</strong> ${r.reply}</div>` : ''}
+            </div>
+          `);
+        });
+      }
+
+      function openDetailModal(id) {
+        const item = accommodations.find(a => a.id === Number(id));
+        if (!item) return;
+        currentDetailItem = item;
+        appliedPromo = null;
+        $('#promoCodeInput').val('');
+        $('#promoFeedback').addClass('hidden');
+        $('.addon-check').prop('checked', false);
+        $('#redeemPointsCheck').prop('checked', false).prop('disabled', userPoints < 2500);
+
+        recentlyViewedIds = [item.id, ...recentlyViewedIds.filter(x => x !== item.id)].slice(0, 3);
+        renderRecentlyViewed();
+
+        $('#book_cho_o_id').val(item.id);
+        $('#modalPropTypeBadge').text(`${item.loai_hinh} • ${'★'.repeat(item.hang_sao)} • ${item.badge_dac_biet}`);
+        if (item.giam_gia_phan_tram > 0) {
+          $('#modalPromoTag').removeClass('hidden').text(`Ưu đãi nhà cung cấp -${item.giam_gia_phan_tram}%`);
+        } else {
+          $('#modalPromoTag').addClass('hidden');
+        }
+        $('#modalPropName').text(item.ten_cho_o);
+        $('#modalPropLocation').html(`<i class="fa-solid fa-location-dot text-teal-600 mr-1"></i>${item.dia_chi}`);
+        $('#modalProviderName').text(item.nha_cung_cap);
+        $('#modalPropDesc').text(item.mo_ta);
+        $('#modalNearbyLandmarks').text(item.khoang_cach);
+        $('#modalHeroCaption').text(item.ten_cho_o);
+        $('#modalRoomSpecs').text(item.dien_tich);
+        $('#modalHeroGraphic').attr('class', `wf-img-placeholder h-40 rounded-xl bg-gradient-to-br ${item.gradient} flex flex-col items-center justify-center text-white p-4 text-center`);
+
+        const $am = $('#modalAmenitiesList').empty();
+        item.tien_ich.forEach(t => {
+          $am.append(`<span class="badge-pill px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-semibold"><i class="fa-solid fa-check mr-1"></i>${t}</span>`);
+        });
+
+        renderModalReviews(item);
+
+        const $pkg = $('#book_goi_phong').empty();
+        item.goi_phong.forEach(g => {
+          const effectivePrice = item.giam_gia_phan_tram > 0 ? Math.round(g.gia * (1 - item.giam_gia_phan_tram / 100)) : g.gia;
+          $pkg.append(`<option value="${g.ten}" data-price="${effectivePrice}">${g.ten} — ${formatMoney(effectivePrice)}/đêm</option>`);
+        });
+
+        $('#book_ngay_nhan').val($('#searchCheckIn').val() || todayStr);
+        $('#book_ngay_tra').val($('#searchCheckOut').val() || next2DaysStr);
+        recalcBookingTotal();
+
+        $('#detailBookingModal').removeClass('hidden').addClass('flex');
+      }
+
+      function recalcBookingTotal() {
+        const unitPrice = Number($('#book_goi_phong option:selected').data('price') || 0);
+        const d1 = new Date($('#book_ngay_nhan').val());
+        const d2 = new Date($('#book_ngay_tra').val());
+        let nights = Math.ceil((d2 - d1) / 86400000);
+        if (isNaN(nights) || nights < 1) nights = 1;
+
+        const roomSub = unitPrice * nights;
+        let addonSub = 0;
+        $('.addon-check:checked').each(function () {
+          addonSub += Number($(this).val());
+        });
+
+        const base = roomSub + addonSub;
+        const tax = Math.round(base * 0.08);
+        let discount = 0;
+        if (appliedPromo) {
+          discount += appliedPromo.type === 'percent'
+            ? Math.round(base * appliedPromo.value / 100)
+            : appliedPromo.value;
+        }
+        if ($('#redeemPointsCheck').is(':checked')) {
+          discount += 250000;
+        }
+
+        const finalTotal = Math.max(0, base + tax - discount);
+
+        $('#bookNightsText').text(`Tiền phòng (${nights} đêm):`);
+        $('#bookRoomSubText').text(formatMoney(roomSub));
+        $('#bookAddonSubText').text(formatMoney(addonSub));
+        $('#bookTaxSubText').text(formatMoney(tax));
+        $('#bookDiscountSubText').text(`- ${formatMoney(discount)}`);
+        $('#bookTotalAmountText').text(formatMoney(finalTotal));
+        $('#book_tong_tien').val(finalTotal);
+      }
+
+      $(document).on('click', '.open-detail-btn', function () {
+        openDetailModal($(this).data('id'));
+      });
+      $('#book_goi_phong, #book_ngay_nhan, #book_ngay_tra, .addon-check, #redeemPointsCheck').on('change', recalcBookingTotal);
+
+      $('#applyPromoBtn').on('click', function () {
+        const code = ($('#promoCodeInput').val() || '').trim().toUpperCase();
+        if (promoCodes[code]) {
+          appliedPromo = promoCodes[code];
+          $('#promoFeedback').removeClass('hidden text-rose-600').addClass('text-emerald-700').text(`✓ Đã áp dụng: ${appliedPromo.label}`);
+        } else {
+          appliedPromo = null;
+          $('#promoFeedback').removeClass('hidden text-emerald-700').addClass('text-rose-600').text('Mã ưu đãi không hợp lệ (Thử: STAYVISTA15, SUMMER200)');
+        }
+        recalcBookingTotal();
+      });
+
+      $('#submitReviewBtn').on('click', function () {
+        if (!currentDetailItem) return;
+        const author = ($('#revAuthor').val() || '').trim() || 'Du khách ẩn danh';
+        const score = Number($('#revScore').val());
+        const comment = ($('#revComment').val() || '').trim();
+        if (!comment) {
+          alert('Vui lòng nhập nội dung nhận xét!');
+          return;
+        }
+        currentDetailItem.reviews.unshift({
+          author,
+          score,
+          date: new Date().toLocaleDateString('vi-VN'),
+          comment,
+          reply: ''
+        });
+        const avg = currentDetailItem.reviews.reduce((s, r) => s + r.score, 0) / currentDetailItem.reviews.length;
+        currentDetailItem.diem_danh_gia = Number(avg.toFixed(1));
+        $('#revAuthor').val('');
+        $('#revComment').val('');
+        renderModalReviews(currentDetailItem);
+        renderAll();
+        showToast('Cảm ơn bạn đã gửi đánh giá chỗ ở!');
+      });
+
+      // Submit Form Đặt chỗ
+      $('#travelerBookingForm').on('submit', function (e) {
+        e.preventDefault();
+        const propId = Number($('#book_cho_o_id').val());
+        const prop = accommodations.find(a => a.id === propId);
+        const selectedAddons = $('.addon-check:checked').map(function () { return $(this).data('name'); }).get();
+        const total = Number($('#book_tong_tien').val());
+
+        if ($('#redeemPointsCheck').is(':checked')) {
+          userPoints = Math.max(0, userPoints - 2500);
+        }
+        // Tích thêm 5% điểm thưởng cho đơn mới
+        userPoints += Math.round(total / 2000);
+        $('#userPointsHeader').text(userPoints.toLocaleString('vi-VN'));
+
+        const newOrder = {
+          id: 'BK-' + Math.floor(202603 + Math.random() * 900),
+          cho_o_id: propId,
+          ten_cho_o: prop ? prop.ten_cho_o : '',
+          goi_phong: $('#book_goi_phong').val(),
+          addons: selectedAddons,
+          payment_method: $('#book_payment_method').val(),
+          ho_ten: $('#book_ho_ten').val().trim(),
+          so_dien_thoai: $('#book_sdt').val().trim(),
+          email: $('#book_email').val().trim(),
+          ngay_nhan: $('#book_ngay_nhan').val(),
+          ngay_tra: $('#book_ngay_tra').val(),
+          tong_tien: total,
+          trang_thai: 'Chờ xác nhận'
+        };
+
+        bookings.unshift(newOrder);
+        if (prop && prop.phong_trong > 0) prop.phong_trong -= 1;
+
+        this.reset();
+        $('#detailBookingModal').addClass('hidden').removeClass('flex');
+        renderAll();
+        switchView('my-trips');
+        showToast(`Đặt chỗ thành công! Mã đơn ${newOrder.id}`);
+      });
+
+      // 9. CHUYẾN ĐI CỦA TÔI & XEM PHIẾU E-VOUCHER
+      function renderMyTrips() {
+        $('#myTripsCountBadge').text(bookings.length);
+        const $list = $('#myTripsList').empty();
+        bookings.forEach(b => {
+          const statusColor = b.trang_thai === 'Đã xác nhận' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : (b.trang_thai === 'Đã hủy' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+          const addonText = (b.addons && b.addons.length) ? `Dịch vụ thêm: ${b.addons.join(', ')}` : 'Không kèm dịch vụ thêm';
+
+          $list.append(`
+            <div class="wf-card p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-xs text-slate-900">${b.id}</span>
+                  <span class="badge-pill px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusColor}">${b.trang_thai}</span>
+                  <span class="text-[11px] text-slate-500">• ${b.payment_method || 'Thanh toán Online'}</span>
+                </div>
+                <h4 class="font-extrabold text-sm text-teal-800 mt-1">${b.ten_cho_o}</h4>
+                <p class="text-xs text-slate-700">${b.goi_phong}</p>
+                <p class="text-[11px] text-teal-700 font-medium mt-0.5">${addonText}</p>
+                <p class="text-xs text-slate-500 mt-1">Khách: <strong>${b.ho_ten}</strong> (${b.so_dien_thoai}) • Lưu trú: <strong>${b.ngay_nhan} → ${b.ngay_tra}</strong></p>
+              </div>
+              <div class="text-right space-y-2">
+                <div>
+                  <span class="block text-[11px] text-slate-400">Tổng thanh toán (đã gồm VAT)</span>
+                  <span class="text-base font-extrabold text-slate-900">${formatMoney(b.tong_tien)}</span>
+                </div>
+                <div class="flex items-center justify-end gap-1.5">
+                  <button data-id="${b.id}" class="view-voucher-btn px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700"><i class="fa-solid fa-qrcode mr-1"></i>Xem E-Voucher</button>
+                  ${b.trang_thai !== 'Đã hủy'
+                    ? `<button data-id="${b.id}" class="cancel-trip-btn px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-600 text-xs font-semibold hover:bg-rose-50">Hủy đơn</button>`
+                    : ''}
+                </div>
+              </div>
+            </div>
+          `);
+        });
+      }
+
+      $(document).on('click', '.view-voucher-btn', function () {
+        const b = bookings.find(x => x.id === $(this).data('id'));
+        if (!b) return;
+        $('#voucherContent').html(`
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">Mã đặt chỗ:</span>
+              <strong class="font-mono text-sm text-teal-700">${b.id}</strong>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">Trạng thái:</span>
+              <strong class="text-emerald-700">${b.trang_thai}</strong>
+            </div>
+            <hr class="border-slate-200"/>
+            <p class="font-extrabold text-sm text-slate-900">${b.ten_cho_o}</p>
+            <p class="text-slate-600">${b.goi_phong}</p>
+            <p class="text-slate-600">Dịch vụ kèm: <strong>${(b.addons && b.addons.length) ? b.addons.join(', ') : 'Tiêu chuẩn'}</strong></p>
+            <p class="text-slate-600">Thanh toán: <strong>${b.payment_method || 'Đã thanh toán'}</strong></p>
+            <hr class="border-slate-200"/>
+            <p>Khách lưu trú: <strong>${b.ho_ten}</strong> (${b.so_dien_thoai})</p>
+            <p>Check-in: <strong>${b.ngay_nhan} (14:00)</strong> — Check-out: <strong>${b.ngay_tra} (12:00)</strong></p>
+            <div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-between mt-2">
+              <span class="font-bold text-teal-900">Tổng giá trị đơn:</span>
+              <strong class="text-sm text-teal-700">${formatMoney(b.tong_tien)}</strong>
+            </div>
+          </div>
+          <div class="flex items-center justify-center p-3 border border-dashed border-slate-300 rounded-xl bg-white gap-3">
+            <i class="fa-solid fa-qrcode text-4xl text-slate-800"></i>
+            <div class="text-[11px] text-slate-500">
+              <p class="font-bold text-slate-800">MÃ CHECK-IN ĐIỆN TỬ TẠI QUẦY</p>
+              <p>Xuất trình mã <strong>${b.id}</strong> hoặc CCCD khi nhận phòng.</p>
+            </div>
+          </div>
+        `);
+        $('#voucherModal').removeClass('hidden').addClass('flex');
+      });
+
+      $(document).on('click', '.cancel-trip-btn', function () {
+        const b = bookings.find(x => x.id === $(this).data('id'));
+        if (b) {
+          b.trang_thai = 'Đã hủy';
+          renderAll();
+          showToast(`Đã hủy đơn đặt chỗ ${b.id}`);
+        }
+      });
+
+      // 10. CỔNG NHÀ CUNG CẤP DỊCH VỤ (BIỂU ĐỒ + QUẢN LÝ + XUẤT CSV)
+      function renderProviderPortal() {
+        $('#provTotalProps').text(accommodations.filter(a => a.trang_thai_mo_ban).length);
+        $('#provTotalBookings').text(bookings.length);
+        const rev = bookings.filter(b => b.trang_thai !== 'Đã hủy').reduce((s, b) => s + b.tong_tien, 0);
+        $('#provTotalRevenue').text(formatMoney(rev));
+
+        // Biểu đồ phân bổ theo loại hình
+        const counts = {};
+        accommodations.forEach(a => { counts[a.loai_hinh] = (counts[a.loai_hinh] || 0) + 1; });
+        const maxCount = Math.max(...Object.values(counts), 1);
+        const $chart = $('#providerCategoryChart').empty();
+        Object.entries(counts).forEach(([cat, cnt]) => {
+          const pct = Math.round((cnt / maxCount) * 100);
+          $chart.append(`
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="font-semibold text-slate-700">${cat}</span>
+                <span class="font-bold text-teal-700">${cnt} cơ sở</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-teal-600 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `);
+        });
+
+        const $propBody = $('#providerPropertiesBody').empty();
+        accommodations.forEach(p => {
+          const salePrice = p.giam_gia_phan_tram > 0 ? Math.round(p.gia_moi_dem * (1 - p.giam_gia_phan_tram / 100)) : p.gia_moi_dem;
+          $propBody.append(`
+            <tr>
+              <td class="py-3 px-3 font-bold">#${p.id}</td>
+              <td class="py-3 px-3"><strong class="text-slate-900">${p.ten_cho_o}</strong><br/><span class="text-slate-400">${p.nha_cung_cap}</span></td>
+              <td class="py-3 px-3">${p.dia_diem}</td>
+              <td class="py-3 px-3">${p.loai_hinh} (${p.hang_sao}★)</td>
+              <td class="py-3 px-3">
+                <strong class="text-teal-700">${formatMoney(salePrice)}</strong>
+                ${p.giam_gia_phan_tram > 0 ? `<span class="ml-1 badge-pill px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">-${p.giam_gia_phan_tram}%</span>` : ''}
+              </td>
+              <td class="py-3 px-3 font-semibold">${p.phong_trong} phòng</td>
+              <td class="py-3 px-3">
+                <span class="badge-pill px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.trang_thai_mo_ban ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                  ${p.trang_thai_mo_ban ? 'Đang mở bán' : 'Tạm ẩn'}
+                </span>
+              </td>
+              <td class="py-3 px-3 text-right space-x-1">
+                <button data-id="${p.id}" class="add-room-stock-btn px-2 py-1 rounded border border-sky-300 bg-sky-50 text-sky-800 font-semibold" title="Thêm 1 phòng trống">+1 Phòng</button>
+                <button data-id="${p.id}" class="toggle-sale-btn px-2 py-1 rounded border border-amber-300 bg-amber-50 text-amber-800 font-semibold">${p.giam_gia_phan_tram > 0 ? 'Tắt Sale' : 'Bật Sale 15%'}</button>
+                <button data-id="${p.id}" class="toggle-prop-status px-2 py-1 rounded border border-slate-300 bg-white font-semibold">${p.trang_thai_mo_ban ? 'Ẩn' : 'Mở'}</button>
+              </td>
+            </tr>
+          `);
+        });
+
+        const $bkBody = $('#providerBookingsBody').empty();
+        bookings.forEach(b => {
+          $bkBody.append(`
+            <tr>
+              <td class="py-3 px-3 font-bold">${b.id}</td>
+              <td class="py-3 px-3"><strong>${b.ho_ten}</strong><br/><span class="text-slate-400">${b.so_dien_thoai}</span></td>
+              <td class="py-3 px-3"><strong>${b.ten_cho_o}</strong><br/><span class="text-slate-500">${b.goi_phong}</span></td>
+              <td class="py-3 px-3">${b.ngay_nhan} → ${b.ngay_tra}</td>
+              <td class="py-3 px-3 font-bold">${formatMoney(b.tong_tien)}</td>
+              <td class="py-3 px-3"><span class="badge-pill px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100">${b.trang_thai}</span></td>
+              <td class="py-3 px-3 text-right">
+                ${b.trang_thai === 'Chờ xác nhận'
+                  ? `<button data-id="${b.id}" class="confirm-order-btn px-2.5 py-1 rounded bg-teal-600 text-white font-semibold">Duyệt đơn</button>`
+                  : `<span class="text-slate-400 italic">—</span>`}
+              </td>
+            </tr>
+          `);
+        });
+      }
+
+      $(document).on('click', '.add-room-stock-btn', function () {
+        const p = accommodations.find(x => x.id === Number($(this).data('id')));
+        if (p) {
+          p.phong_trong += 1;
+          renderAll();
+          showToast(`Đã tăng quỹ phòng trống cho ${p.ten_cho_o}`);
+        }
+      });
+
+      $(document).on('click', '.toggle-sale-btn', function () {
+        const p = accommodations.find(x => x.id === Number($(this).data('id')));
+        if (!p) return;
+        if (p.giam_gia_phan_tram > 0) {
+          p.giam_gia_phan_tram = 0;
+          p.tien_ich = p.tien_ich.filter(t => t !== 'Flash Sale');
+        } else {
+          p.giam_gia_phan_tram = 15;
+          if (!p.tien_ich.includes('Flash Sale')) p.tien_ich.push('Flash Sale');
+        }
+        renderAll();
+        showToast('Đã cập nhật trạng thái khuyến mãi!');
+      });
+
+      $(document).on('click', '.toggle-prop-status', function () {
+        const p = accommodations.find(x => x.id === Number($(this).data('id')));
+        if (p) {
+          p.trang_thai_mo_ban = !p.trang_thai_mo_ban;
+          renderAll();
+        }
+      });
+
+      $(document).on('click', '.confirm-order-btn', function () {
+        const b = bookings.find(x => x.id === $(this).data('id'));
+        if (b) {
+          b.trang_thai = 'Đã xác nhận';
+          renderAll();
+          showToast(`Nhà cung cấp đã duyệt đơn ${b.id}!`);
+        }
+      });
+
+      // Xuất báo cáo CSV trực tiếp trên trình duyệt
+      $('#exportBookingsCsvBtn').on('click', function () {
+        const headers = ['MaDon', 'DuKhach', 'SoDienThoai', 'ChoO', 'GoiPhong', 'NhanPhong', 'TraPhong', 'TongTienVND', 'TrangThai'];
+        const csvRows = [headers.join(',')];
+        bookings.forEach(b => {
+          csvRows.push([
+            b.id,
+            `"${b.ho_ten}"`,
+            `"${b.so_dien_thoai}"`,
+            `"${b.ten_cho_o}"`,
+            `"${b.goi_phong}"`,
+            b.ngay_nhan,
+            b.ngay_tra,
+            b.tong_tien,
+            `"${b.trang_thai}"`
+          ].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bao_cao_dat_cho_stayvista.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống file báo cáo CSV!');
+      });
+
+      $('#openAddPropertyModalBtn').on('click', () => $('#addPropertyModal').removeClass('hidden').addClass('flex'));
+      $('#addPropertyForm').on('submit', function (e) {
+        e.preventDefault();
+        const gia = Number($('#prop_gia').val());
+        const disc = Number($('#prop_discount').val() || 0);
+        const amenities = ['Ăn sáng', 'Hủy miễn phí', 'Thanh toán tại nơi ở'];
+        if (disc > 0) amenities.push('Flash Sale');
+
+        accommodations.unshift({
+          id: accommodations.length + 1,
+          ten_cho_o: $('#prop_ten').val().trim(),
+          nha_cung_cap: $('#prop_ncc').val().trim(),
+          dia_diem: $('#prop_dia_diem').val(),
+          dia_chi: `Khu du lịch trung tâm, ${$('#prop_dia_diem').val()}`,
+          loai_hinh: $('#prop_loai_hinh').val(),
+          vibe: $('#prop_vibe').val(),
+          badge_dac_biet: 'New Partner',
+          hang_sao: 4,
+          diem_danh_gia: 9.2,
+          giam_gia_phan_tram: disc,
+          gia_moi_dem: gia,
+          dien_tich: '42m² • Tiêu chuẩn đối tác mới',
+          khoang_cach: `Trung tâm du lịch ${$('#prop_dia_diem').val()}`,
+          map_pos: { top: '50%', left: '52%' },
+          so_khach_toi_da: 4,
+          phong_trong: Number($('#prop_so_phong').val()),
+          trang_thai_mo_ban: true,
+          gradient: 'from-teal-600 to-cyan-800',
+          icon: 'fa-hotel',
+          tien_ich: amenities,
+          mo_ta: $('#prop_mo_ta').val().trim(),
+          lich_trinh_goi_y: `Ngày 1: Check-in & khám phá trung tâm ${$('#prop_dia_diem').val()} • Ngày 2: Trải nghiệm ẩm thực & danh thắng địa phương.`,
+          goi_phong: [
+            { ten: `Hạng Tiêu chuẩn ${$('#prop_loai_hinh').val()} (2 khách)`, gia: gia },
+            { ten: `Hạng Cao cấp Gia đình (4 khách)`, gia: Math.round(gia * 1.45) }
+          ],
+          reviews: [
+            { author: 'Hệ thống kiểm duyệt', score: 9.2, date: new Date().toLocaleDateString('vi-VN'), comment: 'Cơ sở lưu trú đối tác mới đã được xác minh tiêu chuẩn chất lượng.', reply: '' }
+          ]
+        });
+
+        this.reset();
+        $('#addPropertyModal').addClass('hidden').removeClass('flex');
+        renderAll();
+        showToast('Đã niêm yết chỗ ở du lịch mới lên sàn!');
+      });
+
+      $('.close-modal').on('click', function () {
+        $(this).closest('.fixed').addClass('hidden').removeClass('flex');
+      });
+
+      function renderAll() {
+        renderAccommodations();
+        renderRecentlyViewed();
+        renderWishlist();
+        renderComparison();
+        renderMyTrips();
+        renderProviderPortal();
+      }
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
